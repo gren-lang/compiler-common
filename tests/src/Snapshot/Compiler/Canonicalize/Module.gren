@@ -183,6 +183,30 @@ tests =
                       }
                     ]
                     |> Snapshot.this
+            , test "Selectively exposed" <| \_ ->
+                canonicalize
+                    [ { package = PackageName.example
+                      , source =
+                        """
+                        module MyModule exposing (Maybe(..))
+
+                        type Maybe a
+                            = Just a
+                            | Nothing
+                        """
+                      }
+                    , { package = PackageName.example
+                      , source =
+                        """
+                        module Main exposing (..)
+
+                        import MyModule exposing (Maybe(..))
+
+                        x = Just 5
+                        """
+                      }
+                    ]
+                    |> Snapshot.this
             , test "Exposed type signature" <| \_ ->
                 canonicalize
                     [ { package = PackageName.example
@@ -204,6 +228,34 @@ tests =
 
                         x : Maybe {}
                         x = Just 5
+                        """
+                      }
+                    ]
+                    |> Snapshot.this
+            , test "Exposed closed type signature" <| \_ ->
+                canonicalize
+                    [ { package = PackageName.example
+                      , source =
+                        """
+                        module MyModule exposing (Maybe, just)
+
+                        type Maybe a
+                            = Just a
+                            | Nothing
+
+                        just : a -> Maybe a
+                        just v = Just v
+                        """
+                      }
+                    , { package = PackageName.example
+                      , source =
+                        """
+                        module Main exposing (..)
+
+                        import MyModule exposing (..)
+
+                        x : Maybe {}
+                        x = just 5
                         """
                       }
                     ]

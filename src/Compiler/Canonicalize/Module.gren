@@ -602,35 +602,47 @@ createExpressionContext pkg moduleContext parsedModule =
                             dict
 
                         Just canMod ->
-                            when canMod.exports is
-                                CanonicalAst.Export _ ->
-                                    dict
+                            let
+                                filterFn =
+                                    when canMod.exports is
+                                        CanonicalAst.ExportEverything _ ->
+                                            (\_ -> True)
 
-                                CanonicalAst.ExportEverything _ ->
-                                    Dict.foldl
-                                        (\_ union acc ->
-                                            Array.foldl
-                                                (\variant acc2 ->
-                                                    Dict.set
-                                                        variant.name
-                                                        { first =
-                                                             { module_ = canMod.name
-                                                             , package = canMod.package
-                                                             , union = union
-                                                             , name = variant.name
-                                                             , index = variant.index
-                                                             , argType = variant.arg
-                                                             }
-                                                        -- TODO: what about collisions?
-                                                        , rest = []
-                                                        }
-                                                        acc2
-                                                )
-                                                acc
-                                                union.alts
-                                        )
-                                        dict
-                                        canMod.unions
+                                        CanonicalAst.Export exports ->
+                                            (\name ->
+                                                Dict.get name exports
+                                                    |> Maybe.map (\l -> l.value == CanonicalAst.ExportUnionOpen)
+                                                    |> Maybe.withDefault False
+                                            )
+                            in
+                            Dict.foldl
+                                (\_ union acc ->
+                                    if filterFn union.name then
+                                        Array.foldl
+                                            (\variant acc2 ->
+                                                Dict.set
+                                                    variant.name
+                                                    { first =
+                                                         { module_ = canMod.name
+                                                         , package = canMod.package
+                                                         , union = union
+                                                         , name = variant.name
+                                                         , index = variant.index
+                                                         , argType = variant.arg
+                                                         }
+                                                    -- TODO: what about collisions?
+                                                    , rest = []
+                                                    }
+                                                    acc2
+                                            )
+                                            acc
+                                            union.alts
+
+                                    else
+                                        acc
+                                )
+                                dict
+                                canMod.unions
                 )
                 Dict.empty
                 parsedModule.imports
