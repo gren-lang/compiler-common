@@ -1,0 +1,143 @@
+module Test.Compiler.Canonicalize.Module exposing (tests)
+
+import Compiler.Canonicalize.Module as Can
+import Compiler.Ast.Source as ParseAst
+import Compiler.Ast.Canonical as CanAst
+import Compiler.PackageName as PackageName exposing (PackageName)
+import Compiler.ModuleName as ModuleName exposing (ModuleName)
+import Compiler.Parse.Context as Context
+import Compiler.Parse.Module as ModParser
+import String.Parser.Advanced as Parser
+import Expect exposing (Expectation)
+import Test exposing (Test, describe, test)
+import Dict exposing (Dict)
+
+
+tests : Test
+tests =
+    describe "Compiler.Canonicalize.Module"
+        [ test "Only bring types into scope that has been import exposed" <| \_ ->
+            canonicalize
+                [ { package = PackageName.example
+                  , source =
+                    """
+                    module Mod1 exposing (..)
+
+                    type alias Dup = {}
+                    """
+                  }
+                , { package = PackageName.example
+                  , source =
+                    """
+                    module Mod2 exposing (..)
+
+                    type alias Dup = {}
+                    """
+                  }
+                , { package = PackageName.example
+                  , source =
+                    """
+                    module Mod3 exposing (..)
+
+                    import Mod1 exposing (Dup)
+                    import Mod2
+
+                    x : Dup
+                    x = {}
+                    """
+                  }
+                ]
+                |> expectOk
+        , test "Multiple types with same name in scope will fail" <| \_ ->
+            canonicalize
+                [ { package = PackageName.example
+                  , source =
+                    """
+                    module Mod1 exposing (..)
+
+                    type alias Dup = {}
+                    """
+                  }
+                , { package = PackageName.example
+                  , source =
+                    """
+                    module Mod2 exposing (..)
+
+                    type alias Dup = {}
+                    """
+                  }
+                , { package = PackageName.example
+                  , source =
+                    """
+                    module Mod3 exposing (..)
+
+                    import Mod1 exposing (..)
+                    import Mod2 exposing (..)
+
+                    x : Dup
+                    x = {}
+                    """
+                  }
+                ]
+                |> expectErr
+        ]
+
+
+-- TODO: de-duplicate
+canonicalize : Array { package : PackageName, source : String } -> Result (Array String) Can.Context
+canonicalize sources =
+    sources
+        |> Array.map parseModule
+        |> Result.allOk
+        |> Result.map
+            (\mods ->
+                Array.foldl
+                    (\mod dict -> Dict.set (ModuleName.toString (ParseAst.moduleName mod.ast).value) mod dict )
+                    Dict.empty
+                    mods
+            )
+        |> Result.andThen canonicalizeModules
+
+
+parseModule : { package : PackageName, source : String } -> Result String { package : PackageName, ast : ParseAst.Module }
+parseModule mod =
+    when Parser.run (ModParser.parser mod.package) Context.empty mod.source is
+        Ok parsedSource ->
+            Ok
+                { package = mod.package
+                , ast = parsedSource
+                }
+
+        Err errs ->
+            Err <| ModParser.errorsToString mod.source errs
+
+
+canonicalizeModules : Dict String Can.SourceModule -> Result (Array String) Can.Context
+canonicalizeModules parsedMods =
+    when Can.run PackageName.example parsedMods Can.emptyContext is
+        Err canErrs ->
+            Err [ Debug.toString canErrs ]
+
+        Ok mods ->
+            Ok mods
+
+
+expectOk : Result (Array String) Can.Context -> Expectation
+expectOk result =
+    when result is
+        Ok _ ->
+            Expect.pass
+
+        Err errs ->
+            Expect.fail ("Canonicalization failed unexpectedly:\n" ++ String.join "\n" errs) 
+
+
+-- TODO: Specify error
+expectErr : Result (Array String) Can.Context -> Expectation
+expectErr result =
+    when result is
+        Ok _ ->
+            Expect.fail "Canonicalization passed, but was expected to fail" 
+
+        Err errs ->
+            Expect.pass
