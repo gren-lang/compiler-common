@@ -46,24 +46,54 @@ addUnqualifiedHelper name value dict =
 
 addQualified : ModuleName -> String -> a -> ScopedEntries a -> ScopedEntries a
 addQualified mod name value scoped =
-    { scoped
-        | qualified =
-            Dict.update
-                (ModuleName.toString mod)
-                (\maybeVals ->
-                    when maybeVals is
-                        Nothing ->
-                            Just (Dict.singleton name { first = value, rest = [] })
+    { scoped | qualified = addQualifiedHelper (ModuleName.toString mod) name value scoped.qualified }
 
-                        Just vals ->
-                            Just (addUnqualifiedHelper name value vals)
-                )
-                scoped.qualified
-    }
+
+addQualifiedHelper : String -> String -> a -> Dict String (Dict String (OneOrMore a)) -> Dict String (Dict String (OneOrMore a))
+addQualifiedHelper modName name value dict =
+    Dict.update
+        modName
+        (\maybeVals ->
+            when maybeVals is
+                Nothing ->
+                    Just (Dict.singleton name { first = value, rest = [] })
+
+                Just vals ->
+                    Just (addUnqualifiedHelper name value vals)
+        )
+        dict
 
 
 union : ScopedEntries a -> ScopedEntries a -> ScopedEntries a
 union left right =
-    { unqualified = Dict.union left.unqualified right.unqualified
-    , qualified = Dict.union left.qualified right.qualified
+    { unqualified =
+        Dict.foldl
+            (\name oneOrMore acc ->
+                oneOrMoreFoldl
+                    (\v a -> addUnqualifiedHelper name v a)
+                    acc
+                    oneOrMore
+            )
+            left.unqualified
+            right.unqualified
+    , qualified =
+        Dict.foldl
+            (\qName qVals rAcc ->
+                Dict.foldl
+                    (\name oneOrMore iAcc ->
+                        oneOrMoreFoldl
+                            (\v a -> addQualifiedHelper qName name v a)
+                            iAcc
+                            oneOrMore
+                    )
+                    rAcc
+                    qVals
+            )
+            left.qualified
+            right.qualified
     }
+
+
+oneOrMoreFoldl : (a -> b -> b) -> b -> OneOrMore a -> b
+oneOrMoreFoldl fn init scoped =
+    Array.foldl fn (fn scoped.first init) scoped.rest

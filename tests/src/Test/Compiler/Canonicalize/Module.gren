@@ -39,8 +39,8 @@ tests =
                     """
                     module Mod3 exposing (..)
 
-                    import Mod1 exposing (Dup)
-                    import Mod2
+                    import Mod1
+                    import Mod2 exposing (Dup)
 
                     x : Dup
                     x = {}

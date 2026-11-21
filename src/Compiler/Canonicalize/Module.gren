@@ -362,22 +362,42 @@ canonicalizeModuleContent realName pkg parsedModule context =
                                                 aliases
                                                 canMod.unions
 
-                                        scopedEntriesQualified =
-                                            -- TODO: respect module exports
-                                            Array.foldl
-                                                (\t acc -> ScopedEntries.addQualified t.home t.name t.tipe acc )
-                                                ScopedEntries.empty
-                                                entries
-
-                                        exposed =
+                                        exported =
                                             when canMod.exports is
                                                 CanonicalAst.Export exports ->
                                                     Array.keepIf (\a -> Dict.member a.name exports) entries
 
                                                 CanonicalAst.ExportEverything _ ->
                                                     entries
+
+                                        scopedEntriesQualified =
+                                            Array.foldl
+                                                (\t acc -> ScopedEntries.addQualified t.home t.name t.tipe acc )
+                                                ScopedEntries.empty
+                                                exported
+
+                                        exposed =
+                                            when imp.expose is
+                                                ParseAst.Open ->
+                                                    exported
+
+                                                ParseAst.Explicit exps ->
+                                                    let
+                                                        exposedNames =
+                                                            Array.mapAndKeepJust
+                                                                (\e ->
+                                                                    when e is
+                                                                        ParseAst.ExposedUpper { name } ->
+                                                                            Just name.value
+
+                                                                        _ ->
+                                                                            Nothing
+                                                                )
+                                                                exps
+                                                                |> Set.fromArray
+                                                    in
+                                                    Array.keepIf (\e -> Set.member e.name exposedNames) exported
                                     in
-                                    -- TODO: respect import exposing
                                     Array.foldl
                                         (\t acc -> ScopedEntries.add t.name t.tipe acc)
                                         scopedEntriesQualified
