@@ -532,8 +532,7 @@ tests =
                       }
                     ]
                     |> Snapshot.this
-            , test "Manager" <| \_ ->
-                -- TODO: missing structure, cmd only, sub only
+            , test "FX module" <| \_ ->
                 canonicalize
                     [ { package = PackageName.example
                       , source =
@@ -542,6 +541,37 @@ tests =
 
                         type MyCmd = Cmd
                         type MySub = Sub
+
+                        builder = command Cmd
+                        subs = subscription Sub
+                        """
+                      }
+                    ]
+                    |> Snapshot.this
+            , test "Command module" <| \_ ->
+                canonicalize
+                    [ { package = PackageName.example
+                      , source =
+                        """
+                        effect module Fx where { command = MyCmd } exposing (..)
+
+                        type MyCmd = Cmd
+
+                        builder = command Cmd
+                        """
+                      }
+                    ]
+                    |> Snapshot.this
+            , test "Subscription module" <| \_ ->
+                canonicalize
+                    [ { package = PackageName.example
+                      , source =
+                        """
+                        effect module Fx where { subscription = MySub } exposing (..)
+
+                        type MySub = Sub
+
+                        subs = subscription Sub
                         """
                       }
                     ]

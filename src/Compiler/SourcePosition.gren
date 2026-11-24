@@ -5,6 +5,7 @@ module Compiler.SourcePosition exposing
     , Located
     , at
     , swap
+    , locatedRegion
     , parser
     )
 
@@ -15,7 +16,7 @@ line and column in a file.
 The Gren AST has a lot of these in order to generate descriptive error
 messages and to enable source mapping.
 
-@docs Position, emptyPos, Region, Located, at, swap, parser
+@docs Position, emptyPos, Region, Located, at, swap, locatedRegion, parser
 -}
 
 import String.Parser.Advanced as Parser exposing (Parser)
@@ -71,6 +72,13 @@ at start end a =
 swap : b -> Located a -> Located b
 swap val { start, end } =
     { start = start, end = end, value = val }
+
+
+{-| Get Region of Located value
+-}
+locatedRegion : Located a -> Region
+locatedRegion { start, end } =
+    { start = start, end = end }
 
 
 {-| Takes a parser for a value, and makes it `Located`.

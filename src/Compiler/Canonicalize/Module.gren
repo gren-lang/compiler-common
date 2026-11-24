@@ -591,15 +591,40 @@ canonicalizeModuleContent realName pkg parsedModule context =
 createExpressionContext : PackageName -> Context -> ParseAst.ModuleImplementation -> Expression.Context
 createExpressionContext pkg moduleContext parsedModule =
     let
+        topLevelCtor located =
+            -- TODO: TopLevel, not Local?
+            Expression.Local { position = SourcePosition.locatedRegion located }
+
+        effectsInScope =
+            when parsedModule.effects is
+                ParseAst.NoEffects ->
+                    Dict.empty
+
+                ParseAst.Ports _ ->
+                    -- TODO
+                    Dict.empty
+
+                ParseAst.Manager manager ->
+                    when manager is
+                        ParseAst.Cmd cmd ->
+                            Dict.singleton "command" (topLevelCtor cmd)
+
+                        ParseAst.Sub sub ->
+                            Dict.singleton "subscription" (topLevelCtor sub)
+
+                        ParseAst.Fx { cmd, sub } ->
+                            Dict.singleton "command" (topLevelCtor cmd)
+                                |> Dict.set "subscription" (topLevelCtor sub)
+
         topLevelScope =
             Array.foldl
                 (\val dict ->
                     Dict.set
                         val.value.value.name.value
-                        (Expression.Local { position = { start = val.start, end = val.end } })
+                        (topLevelCtor val)
                         dict
                 )
-                Dict.empty
+                effectsInScope
                 parsedModule.values
 
         qualifiedVarsFromImplementations =

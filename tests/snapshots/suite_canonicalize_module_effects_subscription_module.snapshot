@@ -1,0 +1,151 @@
+Ok 
+    { modules = Dict.fromArray 
+        [
+            { key = "Fx"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = Declare 
+                    { decls = SaveTheEnvironment
+                    , def = Def 
+                        { body = 
+                            { end = 
+                                { col = 24
+                                , row = 5 
+                                }
+                            , start = 
+                                { col = 8
+                                , row = 5 
+                                }
+                            , value = Call 
+                                { args = 
+                                    [
+                                        { end = 
+                                            { col = 24
+                                            , row = 5 
+                                            }
+                                        , start = 
+                                            { col = 21
+                                            , row = 5 
+                                            }
+                                        , value = VarCtor 
+                                            { annotation = 
+                                                { freeVars = Set.fromArray 
+                                                    [
+                                                    ]
+                                                , tipe = TVar "a" 
+                                                }
+                                            , home = ModuleName "Fx"
+                                            , index = 0
+                                            , name = "Sub"
+                                            , opts = Enum 
+                                            } 
+                                        }
+                                    ]
+                                , fn = 
+                                    { end = 
+                                        { col = 20
+                                        , row = 5 
+                                        }
+                                    , start = 
+                                        { col = 8
+                                        , row = 5 
+                                        }
+                                    , value = VarLocal "subscription" 
+                                    } 
+                                } 
+                            }
+                        , name = 
+                            { end = 
+                                { col = 5
+                                , row = 5 
+                                }
+                            , start = 
+                                { col = 1
+                                , row = 5 
+                                }
+                            , value = "subs" 
+                            }
+                        , params = 
+                            [
+                            ] 
+                        } 
+                    }
+                , effects = Manager 
+                    { manager = Sub "MySub"
+                    , reg1 = 
+                        { end = 
+                            { col = 1
+                            , row = 1 
+                            }
+                        , start = 
+                            { col = 1
+                            , row = 1 
+                            } 
+                        }
+                    , reg2 = 
+                        { end = 
+                            { col = 1
+                            , row = 1 
+                            }
+                        , start = 
+                            { col = 1
+                            , row = 1 
+                            } 
+                        }
+                    , reg3 = 
+                        { end = 
+                            { col = 1
+                            , row = 1 
+                            }
+                        , start = 
+                            { col = 1
+                            , row = 1 
+                            } 
+                        } 
+                    }
+                , exports = ExportEverything 
+                    { end = 
+                        { col = 17
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 15
+                        , row = 1 
+                        } 
+                    }
+                , name = ModuleName "Fx"
+                , package = PackageName 
+                    { author = "example"
+                    , name = "package" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                        { key = "MySub"
+                        , value = 
+                            { alts = 
+                                [
+                                    { arg = Nothing
+                                    , index = 0
+                                    , name = "Sub" 
+                                    }
+                                ]
+                            , name = "MySub"
+                            , opts = Enum
+                            , vars = 
+                                [
+                                ] 
+                            } 
+                        }
+                    ] 
+                } 
+            }
+        ]
+    , signatures = Dict.fromArray 
+        [
+        ] 
+    }

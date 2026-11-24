@@ -1,0 +1,236 @@
+Ok 
+    { modules = Dict.fromArray 
+        [
+            { key = "Fx"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = Declare 
+                    { decls = Declare 
+                        { decls = SaveTheEnvironment
+                        , def = Def 
+                            { body = 
+                                { end = 
+                                    { col = 22
+                                    , row = 6 
+                                    }
+                                , start = 
+                                    { col = 11
+                                    , row = 6 
+                                    }
+                                , value = Call 
+                                    { args = 
+                                        [
+                                            { end = 
+                                                { col = 22
+                                                , row = 6 
+                                                }
+                                            , start = 
+                                                { col = 19
+                                                , row = 6 
+                                                }
+                                            , value = VarCtor 
+                                                { annotation = 
+                                                    { freeVars = Set.fromArray 
+                                                        [
+                                                        ]
+                                                    , tipe = TVar "a" 
+                                                    }
+                                                , home = ModuleName "Fx"
+                                                , index = 0
+                                                , name = "Cmd"
+                                                , opts = Enum 
+                                                } 
+                                            }
+                                        ]
+                                    , fn = 
+                                        { end = 
+                                            { col = 18
+                                            , row = 6 
+                                            }
+                                        , start = 
+                                            { col = 11
+                                            , row = 6 
+                                            }
+                                        , value = VarLocal "command" 
+                                        } 
+                                    } 
+                                }
+                            , name = 
+                                { end = 
+                                    { col = 8
+                                    , row = 6 
+                                    }
+                                , start = 
+                                    { col = 1
+                                    , row = 6 
+                                    }
+                                , value = "builder" 
+                                }
+                            , params = 
+                                [
+                                ] 
+                            } 
+                        }
+                    , def = Def 
+                        { body = 
+                            { end = 
+                                { col = 24
+                                , row = 7 
+                                }
+                            , start = 
+                                { col = 8
+                                , row = 7 
+                                }
+                            , value = Call 
+                                { args = 
+                                    [
+                                        { end = 
+                                            { col = 24
+                                            , row = 7 
+                                            }
+                                        , start = 
+                                            { col = 21
+                                            , row = 7 
+                                            }
+                                        , value = VarCtor 
+                                            { annotation = 
+                                                { freeVars = Set.fromArray 
+                                                    [
+                                                    ]
+                                                , tipe = TVar "a" 
+                                                }
+                                            , home = ModuleName "Fx"
+                                            , index = 0
+                                            , name = "Sub"
+                                            , opts = Enum 
+                                            } 
+                                        }
+                                    ]
+                                , fn = 
+                                    { end = 
+                                        { col = 20
+                                        , row = 7 
+                                        }
+                                    , start = 
+                                        { col = 8
+                                        , row = 7 
+                                        }
+                                    , value = VarLocal "subscription" 
+                                    } 
+                                } 
+                            }
+                        , name = 
+                            { end = 
+                                { col = 5
+                                , row = 7 
+                                }
+                            , start = 
+                                { col = 1
+                                , row = 7 
+                                }
+                            , value = "subs" 
+                            }
+                        , params = 
+                            [
+                            ] 
+                        } 
+                    }
+                , effects = Manager 
+                    { manager = Fx 
+                        { cmd = "MyCmd"
+                        , sub = "MySub" 
+                        }
+                    , reg1 = 
+                        { end = 
+                            { col = 1
+                            , row = 1 
+                            }
+                        , start = 
+                            { col = 1
+                            , row = 1 
+                            } 
+                        }
+                    , reg2 = 
+                        { end = 
+                            { col = 1
+                            , row = 1 
+                            }
+                        , start = 
+                            { col = 1
+                            , row = 1 
+                            } 
+                        }
+                    , reg3 = 
+                        { end = 
+                            { col = 1
+                            , row = 1 
+                            }
+                        , start = 
+                            { col = 1
+                            , row = 1 
+                            } 
+                        } 
+                    }
+                , exports = ExportEverything 
+                    { end = 
+                        { col = 17
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 15
+                        , row = 1 
+                        } 
+                    }
+                , name = ModuleName "Fx"
+                , package = PackageName 
+                    { author = "example"
+                    , name = "package" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                        { key = "MyCmd"
+                        , value = 
+                            { alts = 
+                                [
+                                    { arg = Nothing
+                                    , index = 0
+                                    , name = "Cmd" 
+                                    }
+                                ]
+                            , name = "MyCmd"
+                            , opts = Enum
+                            , vars = 
+                                [
+                                ] 
+                            } 
+                        }
+                    , 
+                        { key = "MySub"
+                        , value = 
+                            { alts = 
+                                [
+                                    { arg = Nothing
+                                    , index = 0
+                                    , name = "Sub" 
+                                    }
+                                ]
+                            , name = "MySub"
+                            , opts = Enum
+                            , vars = 
+                                [
+                                ] 
+                            } 
+                        }
+                    ] 
+                } 
+            }
+        ]
+    , signatures = Dict.fromArray 
+        [
+        ] 
+    }
