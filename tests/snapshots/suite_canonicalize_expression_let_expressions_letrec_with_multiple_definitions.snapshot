@@ -1,0 +1,79 @@
+Ok 
+    { end = 
+        { col = 11
+        , row = 2 
+        }
+    , start = 
+        { col = 1
+        , row = 1 
+        }
+    , value = LetRec 
+        { body = 
+            { end = 
+                { col = 11
+                , row = 2 
+                }
+            , start = 
+                { col = 10
+                , row = 2 
+                }
+            , value = VarLocal "a" 
+            }
+        , defs = 
+            [Def 
+                { body = 
+                    { end = 
+                        { col = 10
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 9
+                        , row = 1 
+                        }
+                    , value = Int 1 
+                    }
+                , name = 
+                    { end = 
+                        { col = 6
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 5
+                        , row = 1 
+                        }
+                    , value = "a" 
+                    }
+                , params = 
+                    [
+                    ] 
+                }
+            , Def 
+                { body = 
+                    { end = 
+                        { col = 6
+                        , row = 2 
+                        }
+                    , start = 
+                        { col = 5
+                        , row = 2 
+                        }
+                    , value = Int 2 
+                    }
+                , name = 
+                    { end = 
+                        { col = 2
+                        , row = 2 
+                        }
+                    , start = 
+                        { col = 1
+                        , row = 2 
+                        }
+                    , value = "b" 
+                    }
+                , params = 
+                    [
+                    ] 
+                }
+            ] 
+        } 
+    }

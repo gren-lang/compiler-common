@@ -1,0 +1,120 @@
+Ok 
+    { end = 
+        { col = 25
+        , row = 1 
+        }
+    , start = 
+        { col = 1
+        , row = 1 
+        }
+    , value = When 
+        { branches = 
+            [
+                { expression = 
+                    { end = 
+                        { col = 25
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 24
+                        , row = 1 
+                        }
+                    , value = VarLocal "n" 
+                    }
+                , pattern = 
+                    { end = 
+                        { col = 20
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 15
+                        , row = 1 
+                        }
+                    , value = PCtor 
+                        { arg = Just 
+                            { arg = 
+                                { end = 
+                                    { col = 20
+                                    , row = 1 
+                                    }
+                                , start = 
+                                    { col = 19
+                                    , row = 1 
+                                    }
+                                , value = PVar "n" 
+                                }
+                            , tipe = TVar "a" 
+                            }
+                        , home = ModuleName "Test"
+                        , index = 0
+                        , name = "Num"
+                        , tipe = "Num"
+                        , union = 
+                            { alts = 
+                                [
+                                    { arg = Just 
+                                        (TVar "a"
+                                        )
+                                    , index = 0
+                                    , name = "Num" 
+                                    }
+                                ]
+                            , name = "Num"
+                            , opts = Normal
+                            , vars = 
+                                ["a"
+                                ] 
+                            } 
+                        } 
+                    } 
+                }
+            ]
+        , expression = 
+            { end = 
+                { col = 11
+                , row = 1 
+                }
+            , start = 
+                { col = 6
+                , row = 1 
+                }
+            , value = Call 
+                { args = 
+                    [
+                        { end = 
+                            { col = 11
+                            , row = 1 
+                            }
+                        , start = 
+                            { col = 10
+                            , row = 1 
+                            }
+                        , value = Int 1 
+                        }
+                    ]
+                , fn = 
+                    { end = 
+                        { col = 9
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 6
+                        , row = 1 
+                        }
+                    , value = VarCtor 
+                        { annotation = 
+                            { freeVars = Set.fromArray 
+                                [
+                                ]
+                            , tipe = TVar "a" 
+                            }
+                        , home = ModuleName "Test"
+                        , index = 0
+                        , name = "Num"
+                        , opts = Normal 
+                        } 
+                    } 
+                } 
+            } 
+        } 
+    }

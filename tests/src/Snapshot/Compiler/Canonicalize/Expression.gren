@@ -1,0 +1,277 @@
+module Snapshot.Compiler.Canonicalize.Expression exposing (tests)
+
+import Compiler.Canonicalize.Expression as Canonicalize exposing (QualifiedEntry)
+import Compiler.Ast.Source as ParseAst
+import Compiler.Ast.Canonical as CanonicalAst exposing (Annotation, Type(..), FreeVars)
+import Compiler.Parse.Expression as ExpressionParser
+import Compiler.Parse.Context as Context exposing (Context)
+import Compiler.SourcePosition as SourcePosition
+import Compiler.PackageName as PackageName exposing (PackageName)
+import Compiler.ModuleName as ModuleName exposing (ModuleName)
+import Expect exposing (Expectation)
+import String.Parser.Advanced as Parser
+import Array exposing (Array)
+import Dict exposing (Dict)
+import Set exposing (Set)
+import Snapshot exposing (Test, describe, test)
+
+
+tests : Test
+tests =
+    describe "Canonicalize.Expression"
+        [ describe "Let expressions"
+            [ test "Let variable is in scope in body" <| \_ ->
+                let
+                    context =
+                        moduleContext "Test"
+                in
+                canonicalize context "let y = 1 in y"
+                    |> Snapshot.this
+            , test "Let functions arguments is in scope in function body" <| \_ ->
+                let
+                    context =
+                        moduleContext "Test"
+                in
+                canonicalize context "let id x = x in id 1"
+                    |> Snapshot.this
+            , test "Let functions destructured name is in scope in function body" <| \_ ->
+                let
+                    myTypeCtors =
+                        [ { name = "Num"
+                          , index = 0
+                          , arg = Just (CanonicalAst.TVar "a")
+                          }
+                        ]
+                
+                    context =
+                        moduleContext "Test"
+                            |> withQualifiedCtors PackageName.example "Test" "Num" myTypeCtors
+                in
+                canonicalize context "let unbox (Num n) = n in unbox (Num 1)"
+                    |> Snapshot.this
+            , test "LetRec with multiple definitions" <| \_ ->
+                let
+                    context =
+                        moduleContext "Test"
+                in
+                canonicalize context "let a = 1\nb = 2 in a"
+                    |> Snapshot.this
+            ]
+        , describe "when"
+            [ test "Simple example" <| \_ ->
+                let
+                    context =
+                        moduleContext "Test"
+                            |> withScopedLocal "num"
+                in
+                canonicalize context "when num is 1 -> 0"
+                    |> Snapshot.this
+            , test "Catch-all name is available in branch body" <| \_ ->
+                let
+                    context =
+                        moduleContext "Test"
+                            |> withScopedLocal "num"
+                in
+                canonicalize context "when 1 is x -> x"
+                    |> Snapshot.this
+            , test "Destructured name is in scope in function body" <| \_ ->
+                let
+                    myTypeCtors =
+                        [ { name = "Num"
+                          , index = 0
+                          , arg = Just (CanonicalAst.TVar "a")
+                          }
+                        ]
+                
+                    context =
+                        moduleContext "Test"
+                            |> withQualifiedCtors PackageName.example "Test" "Num" myTypeCtors
+                in
+                canonicalize context "when Num 1 is Num n -> n"
+                    |> Snapshot.this
+            ]
+        ]
+
+
+-- Helpers
+
+
+canonicalize : Canonicalize.Context -> String -> Result (Array String) CanonicalAst.Expression
+canonicalize context source =
+    when Parser.run ExpressionParser.parser Context.empty source is
+        Err parseErrs ->
+            Err <| Array.map Debug.toString parseErrs
+
+        Ok parsedExpr ->
+            Canonicalize.canonicalize context parsedExpr
+                |> Result.mapError (\e -> [ Debug.toString e ])
+
+
+unsafeModuleName : String -> ModuleName.ModuleName
+unsafeModuleName str =
+    when ModuleName.fromString str is
+        Just mn -> mn
+        Nothing -> Debug.todo "Invalid module name in test"
+
+
+moduleContext : String -> Canonicalize.Context
+moduleContext mod =
+    packageContext PackageName.example mod
+
+
+packageContext : PackageName -> String -> Canonicalize.Context
+packageContext pkg currentModule =
+    { pkg = pkg
+    , currentModule = unsafeModuleName currentModule
+    , qualifiedVars = Dict.empty
+    , qualifiedCtors = Dict.empty
+    , scope = Dict.empty
+    , scopedCtors = Dict.empty
+    , scopedOperators = Dict.empty
+    }
+
+
+withQualifiedVar : PackageName -> String -> String -> Canonicalize.Context -> Canonicalize.Context
+withQualifiedVar pkg mod valueName ctx =
+    { ctx | qualifiedVars =
+        Dict.update mod
+            (\maybeMod ->
+                when maybeMod is
+                    Just modValue ->
+                        Just <|
+                            Dict.update valueName
+                                (\maybeValue ->
+                                    when maybeValue is
+                                        Just entry ->
+                                            Just
+                                                { entry | rest = Array.pushLast (qualifiedEntry pkg mod dummyAnnotation) entry.rest }
+
+                                        Nothing ->
+                                            Just { first = qualifiedEntry pkg mod dummyAnnotation, rest = [] }
+                                )
+                                modValue
+
+                    Nothing ->
+                        Just <|
+                            Dict.singleton valueName { first = qualifiedEntry pkg mod dummyAnnotation, rest = [] }
+            )
+            ctx.qualifiedVars
+    }
+
+
+qualifiedEntry : PackageName -> String  -> Annotation -> QualifiedEntry
+qualifiedEntry pkg moduleNameStr annotation =
+    { module_ = unsafeModuleName moduleNameStr
+    , package = pkg
+    , annotation = annotation
+    }
+
+
+dummyAnnotation : Annotation
+dummyAnnotation =
+    { freeVars = Set.empty
+    , tipe = TVar "a"
+    }
+
+
+dummyRegion : SourcePosition.Region
+dummyRegion =
+    { start = SourcePosition.emptyPos, end = SourcePosition.emptyPos }
+
+
+withScopedLocal : String -> Canonicalize.Context -> Canonicalize.Context
+withScopedLocal varName ctx =
+    { ctx | scope =
+        Dict.set varName (Canonicalize.Local { position = dummyRegion }) ctx.scope
+    }
+
+
+withScopedImported : String -> Canonicalize.QualifiedEntry -> Canonicalize.Context -> Canonicalize.Context
+withScopedImported name entry ctx =
+    { ctx | scope =
+        Dict.set name (Canonicalize.Imported { entry = entry, position = dummyRegion }) ctx.scope
+    }
+
+
+withScopedOperator : String -> ParseAst.Infix -> Canonicalize.Context -> Canonicalize.Context
+withScopedOperator modName infix ctx =
+    { ctx | scopedOperators =
+        Dict.set infix.symbol { moduleName = unsafeModuleName modName, operator = infix } ctx.scopedOperators
+    }
+
+
+withQualifiedCtors : PackageName -> String -> String -> Array CanonicalAst.Ctor -> Canonicalize.Context -> Canonicalize.Context
+withQualifiedCtors pkg mod unionName ctors startingCtx =
+    let
+        union =
+            unionFromCtors unionName ctors
+
+        innerUpdate ctorDef maybeValue =
+            when maybeValue is
+                Just entry ->
+                    Just
+                        { entry | rest = Array.pushLast ctorDef entry.rest }
+
+                Nothing ->
+                    Just
+                        { first = ctorDef
+                        , rest = []
+                        }
+    in
+    Array.indexedFoldl
+        (\idx ctor ctx ->
+            let
+                ctorDef =
+                    qualifiedCtor pkg mod union idx ctor.name ctor.arg
+            in
+            { ctx
+                | scopedCtors =
+                    Dict.update ctor.name (innerUpdate ctorDef) ctx.scopedCtors
+                , qualifiedCtors =
+                    Dict.update
+                        mod
+                        (\maybeMod ->
+                            when maybeMod is
+                                Just existing ->
+                                    Just <| Dict.update ctor.name (innerUpdate ctorDef) ctx.scopedCtors
+
+                                Nothing ->
+                                    Just <| Dict.singleton ctor.name { first = ctorDef, rest = [] }
+                        )
+                        ctx.qualifiedCtors
+            }
+        )
+        startingCtx
+        ctors
+
+
+unionFromCtors : String -> Array CanonicalAst.Ctor -> CanonicalAst.Union
+unionFromCtors name ctors =
+    { name = name
+    , vars =
+        ctors
+            |> Array.mapAndKeepJust .arg
+            |> Array.mapAndKeepJust
+                (\argType ->
+                    when argType is
+                        CanonicalAst.TVar n ->
+                            Just n
+
+                        _ ->
+                            Nothing
+                )
+    , alts = ctors
+    , opts = CanonicalAst.Normal
+    }
+
+
+qualifiedCtor : PackageName -> String -> CanonicalAst.Union -> Int -> String -> Maybe CanonicalAst.Type -> Canonicalize.QualifiedCtor
+qualifiedCtor pkg moduleNameStr union ctorIdx ctorName argType =
+    { module_ = unsafeModuleName moduleNameStr
+    , package = pkg
+    , union = union
+    , index = ctorIdx
+    , name = ctorName
+    , argType = argType
+    }
+ 

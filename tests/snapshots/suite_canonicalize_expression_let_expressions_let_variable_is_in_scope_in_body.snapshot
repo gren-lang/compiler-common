@@ -1,0 +1,50 @@
+Ok 
+    { end = 
+        { col = 15
+        , row = 1 
+        }
+    , start = 
+        { col = 1
+        , row = 1 
+        }
+    , value = Let 
+        { body = 
+            { end = 
+                { col = 15
+                , row = 1 
+                }
+            , start = 
+                { col = 14
+                , row = 1 
+                }
+            , value = VarLocal "y" 
+            }
+        , def = Def 
+            { body = 
+                { end = 
+                    { col = 10
+                    , row = 1 
+                    }
+                , start = 
+                    { col = 9
+                    , row = 1 
+                    }
+                , value = Int 1 
+                }
+            , name = 
+                { end = 
+                    { col = 6
+                    , row = 1 
+                    }
+                , start = 
+                    { col = 5
+                    , row = 1 
+                    }
+                , value = "y" 
+                }
+            , params = 
+                [
+                ] 
+            } 
+        } 
+    }

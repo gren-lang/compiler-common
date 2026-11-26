@@ -9,6 +9,7 @@ import Test.Runner.Effectful as Effectful exposing (run, describe, test, await)
 import Snapshot
 import Snapshot.Compiler.Parse.Module
 import Snapshot.Compiler.Canonicalize.Module
+import Snapshot.Compiler.Canonicalize.Expression
 
 
 main : Effectful.Program a
@@ -24,4 +25,5 @@ main =
                     }
                     [ Snapshot.Compiler.Parse.Module.tests
                     , Snapshot.Compiler.Canonicalize.Module.tests
+                    , Snapshot.Compiler.Canonicalize.Expression.tests
                     ]
