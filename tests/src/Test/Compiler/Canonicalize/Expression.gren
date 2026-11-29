@@ -176,7 +176,7 @@ tests =
                     )
             ]
         , describe "Ctor"
-            [ test "Variable in scope resolves to VarLocal" <| \_ ->
+            [ test "Resolves unqualified" <| \_ ->
                 let
                     myTypeCtors =
                         [ { name = "One"
@@ -200,12 +200,62 @@ tests =
                         , annotation = dummyAnnotation
                         }
                     )
-            , test "Ctor not in scope returns error" <| \_ ->
+            , test "Resolves qualified" <| \_ ->
+                let
+                    myTypeCtors =
+                        [ { name = "One"
+                          , index = 0
+                          , arg = Nothing
+                          }
+                        ]
+                
+                    context =
+                        moduleContext "Test"
+                            |> withQualifiedCtors PackageName.example "Test" "MyType" myTypeCtors
+                in
+                expectCanonicalize
+                    context
+                    "Test.One"
+                    ( CanonicalAst.VarCtor
+                        { opts = CanonicalAst.Normal
+                        , home = unsafeModuleName "Test"
+                        , name = "One"
+                        , index = 0
+                        , annotation = dummyAnnotation
+                        }
+                    )
+            , test "Error when not in scope" <| \_ ->
                 let
                     context =
                         moduleContext "Test"
                 in
                 expectCanonicalizeError context "Unknown" (Canonicalize.UnknownCtor "Unknown")
+            , test "Error when not in qualified scope" <| \_ ->
+                let
+                    context =
+                        moduleContext "Test"
+                in
+                expectCanonicalizeError
+                     context
+                    "Unknown.Ctor"
+                    (Canonicalize.ModuleNotFound "Unknown")
+            , test "Error when not in qualified module" <| \_ ->
+                let
+                    myTypeCtors =
+                        [ { name = "One"
+                          , index = 0
+                          , arg = Nothing
+                          }
+                        ]
+                
+                    context =
+                        moduleContext "Test"
+                            |> withQualifiedCtors PackageName.example "Unknown" "MyType" myTypeCtors
+                in
+                expectCanonicalizeError
+                     context
+                    "Unknown.Ctor"
+                    (Canonicalize.UnknownCtorInModule { moduleName = "Unknown", ctorName = "Ctor" })
             ]
         , describe "Call expressions"
             [ test "Simple function call with local variable" <| \_ ->

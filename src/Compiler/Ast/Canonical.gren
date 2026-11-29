@@ -128,6 +128,8 @@ type alias RecordField =
 -- DEFS
 
 
+-- TODO: Consider if name should be an array of exposed bindings,
+-- to better represent destructured patterns
 type Def
   = Def
     { name : SourcePosition.Located String

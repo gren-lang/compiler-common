@@ -204,6 +204,7 @@ type Pattern_
 {-|
 -}
 type alias PRecordField =
+-- TODO: rename field to name
     { field : SourcePosition.Located String
     , pattern : Maybe Pattern
     }

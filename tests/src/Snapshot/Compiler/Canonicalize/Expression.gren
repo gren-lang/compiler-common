@@ -56,6 +56,94 @@ tests =
                 in
                 canonicalize context "let a = 1\nb = 2 in a"
                     |> Snapshot.this
+            , test "underscore destructuring" <| \_ ->
+                let
+                    context =
+                        moduleContext "Test"
+                in
+                canonicalize context
+                    """
+                    let
+                        _ =
+                            { first = 1, second = 2 }
+                    in
+                    1
+                    """
+                    |> Snapshot.this
+            , test "record destructuring" <| \_ ->
+                let
+                    context =
+                        moduleContext "Test"
+                in
+                canonicalize context
+                    """
+                    let
+                        num = second
+
+                        { first, second } =
+                            { first = 1, second = 2 }
+                    in
+                    first
+                    """
+                    |> Snapshot.this
+            , test "ctor destructuring" <| \_ ->
+                let
+                    myTypeCtors =
+                        [ { name = "Num"
+                          , index = 0
+                          , arg = Just (CanonicalAst.TVar "a")
+                          }
+                        ]
+                
+                    context =
+                        moduleContext "Test"
+                            |> withQualifiedCtors PackageName.example "Test" "Num" myTypeCtors
+                in
+                canonicalize context
+                    """
+                    let
+                        (Num n) =
+                            Num 1
+                    in
+                    n
+                    """
+                    |> Snapshot.this
+            , test "qualifed ctor destructuring" <| \_ ->
+                let
+                    myTypeCtors =
+                        [ { name = "Num"
+                          , index = 0
+                          , arg = Just (CanonicalAst.TVar "a")
+                          }
+                        ]
+                
+                    context =
+                        moduleContext "Test"
+                            |> withQualifiedCtors PackageName.example "Nums" "Num" myTypeCtors
+                in
+                canonicalize context
+                    """
+                    let
+                        (Nums.Num n) =
+                            Nums.Num 1
+                    in
+                    n
+                    """
+                    |> Snapshot.this
+            , test "array destructuring" <| \_ ->
+                let
+                    context =
+                        moduleContext "Test"
+                in
+                canonicalize context
+                    """
+                    let
+                        [ 1, a, 3] =
+                            [ 1, 2, 3 ]
+                    in
+                    a
+                    """
+                    |> Snapshot.this
             ]
         , describe "when"
             [ test "Simple example" <| \_ ->

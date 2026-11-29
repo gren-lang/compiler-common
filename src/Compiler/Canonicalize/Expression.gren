@@ -8,7 +8,6 @@ module Compiler.Canonicalize.Expression exposing
     , QualifiedCtor
     , canonicalize
     , canonicalizePattern
-    , canonicalizeLetDef
     , canonicalizeRecordField
     , extractBoundNames
     , extendScopeWithNames
@@ -189,7 +188,7 @@ canonicalize_ context start end expr =
         ParseAst.Parens innerExpr ->
             canonicalize_ context innerExpr.start innerExpr.end innerExpr.value
 
-        ParseAst.VarQual { qualifier, name } ->
+        ParseAst.VarQual { varType = ParseAst.LowVar, qualifier, name } ->
             if String.startsWith "Gren.Kernel." qualifier then
                 -- TODO: verify existance of module?
                 Ok (CanonicalAst.VarKernel { kernelModule = qualifier, name = name })
@@ -221,6 +220,36 @@ canonicalize_ context start end expr =
 
                     Nothing ->
                         Err (ModuleNotFound qualifier)
+
+        ParseAst.VarQual { varType = ParseAst.CapVar, qualifier, name } ->
+            when Dict.get qualifier context.qualifiedCtors is
+                Just innerDict ->
+                    when Dict.get name innerDict is
+                        Just { first = ctor, rest = [] } ->
+                            Ok
+                                ( CanonicalAst.VarCtor
+                                    { opts = ctor.union.opts
+                                    , home = ctor.module_
+                                    , name = ctor.name
+                                    , index = ctor.index
+                                    , annotation = -- TODO
+                                        { freeVars = Set.fromArray []
+                                        , tipe = CanonicalAst.TVar "a"
+                                        }
+                                    }
+                                )
+
+                        Just _ ->
+                            Err <| AmbiguousVar
+                                { name = name
+                                , modules = [] -- TODO
+                                }
+
+                        Nothing ->
+                            Err (UnknownCtorInModule { moduleName = qualifier, ctorName = name })
+
+                Nothing ->
+                    Err (ModuleNotFound qualifier)
 
         ParseAst.Var { varType = ParseAst.LowVar, name } ->
             when Dict.get name context.scope is
@@ -310,11 +339,8 @@ canonicalize_ context start end expr =
                 -- Build extended scope with duplicate checking
                 extendedScopeResult =
                     Array.foldl
-                        (\def accResult ->
+                        (\nameDef accResult ->
                             let
-                                nameDef =
-                                    getLetDefName def
-
                                 name =
                                     nameDef.value
                             in
@@ -349,7 +375,7 @@ canonicalize_ context start end expr =
                                 accResult
                         )
                         (Ok context.scope)
-                        defs
+                        (Array.mapAndFlatten getLetDefNames defs)
             in
             Result.andThen
                 (\extendedScope ->
@@ -1007,6 +1033,7 @@ extendScopeWithNames context names =
         names
 
 
+-- TODO: Essentially the same as canonicalizing a let-def
 canonicalizeLambda : Context -> Array ParseAst.Pattern -> ParseAst.Expression -> Result Error CanonicalAst.Expression_
 canonicalizeLambda context patterns body =
     -- Step 1: Canonicalize patterns
@@ -1050,18 +1077,60 @@ canonicalizeLambda context patterns body =
         canonPatternsResult
 
 
-getLetDefName : SourcePosition.Located ParseAst.Def -> SourcePosition.Located String
-getLetDefName def =
+getLetDefNames : SourcePosition.Located ParseAst.Def -> Array (SourcePosition.Located String)
+getLetDefNames def =
     when def.value is
         ParseAst.Define record ->
-            record.name
+            [ record.name ]
 
-        ParseAst.Destruct { pattern, body } ->
-            when pattern.value is
-                ParseAst.PVar name -> SourcePosition.at pattern.start pattern.end name
-                _ -> Debug.todo "Non-PVar destruct patterns not yet supported in Let"
+        ParseAst.Destruct { pattern } ->
+            getLetDefNamesHelper pattern
 
 
+getLetDefNamesHelper : ParseAst.Pattern -> Array (SourcePosition.Located String)
+getLetDefNamesHelper pattern =
+    when pattern.value is
+        ParseAst.PVar name ->
+            [ SourcePosition.at pattern.start pattern.end name ]
+
+        ParseAst.PRecord fields ->
+            Array.mapAndFlatten
+                (\field ->
+                    when field.pattern is
+                        Nothing ->
+                            -- field.field is essentially (PVar field.field) in this case
+                            [ field.field ]
+
+                        Just pat ->
+                            getLetDefNamesHelper pat
+                )
+                fields
+
+        ParseAst.PArray fields ->
+            Array.mapAndFlatten getLetDefNamesHelper fields
+
+        ParseAst.PCtor { arg } ->
+            when arg is
+                Nothing ->
+                    []
+
+                Just pat ->
+                    getLetDefNamesHelper pat
+
+        ParseAst.PCtorQual { arg } ->
+            when arg is
+                Nothing ->
+                    []
+
+                Just pat ->
+                    getLetDefNamesHelper pat
+
+        _ ->
+            -- Not valid target
+            []
+
+
+-- Invariant: def/destructuring names already in scope
 canonicalizeLetDef : Context -> SourcePosition.Located ParseAst.Def -> Result Error CanonicalAst.Def
 canonicalizeLetDef context def =
     -- TODO: simplify
@@ -1075,7 +1144,7 @@ canonicalizeLetDef context def =
                             Result.andThen
                                 (\currentParams ->
                                     Result.map
-                                        (\p -> Array.append currentParams [p])
+                                        (\p -> Array.pushLast p currentParams)
                                         (canonicalizePattern context pat)
                                 )
                                 acc
@@ -1100,50 +1169,41 @@ canonicalizeLetDef context def =
                                 (canonicalize extendedContext record.body)
                         )
                         (Result.andThen
-                            (\names ->
-                                extendScopeWithNames context names
-                            )
+                            (\names -> extendScopeWithNames context names)
                             (extractBoundNames canonParams)
                         )
                 )
                 canonParamsResult
 
         ParseAst.Destruct { pattern, body } ->
-            -- Step 1: Canonicalize the pattern
+            let
+                names =
+                    getLetDefNamesHelper pattern
+                        |> Array.map .value
+            in
             Result.andThen
                 (\canonPattern ->
-                    -- Step 2: Extract bound names from pattern and extend scope
                     Result.andThen
-                        (\names ->
-                            Result.andThen
-                                (\extendedContext ->
-                                    -- Step 3: Canonicalize body with extended scope
-                                    -- For Destruct, we create a Def with the pattern's bound name as the def name
-                                    -- This is a simplification - proper destructuring would need more work
-                                    Result.map
-                                        (\canonBody ->
-                                            if Array.length names == 1 then
-                                                let
-                                                    nameLoc =
-                                                        when Array.get 0 names is
-                                                            Just n -> n
-                                                            Nothing -> SourcePosition.at pattern.start pattern.end ""
-                                                in
-                                                Ok (CanonicalAst.Def
-                                                    { name = nameLoc
-                                                    , params = []
-                                                    , body = canonBody
-                                                    }
-                                                )
-                                            else
-                                                -- Multiple bindings from destructuring - not yet supported
-                                                Err PlaceholderError
-                                        )
-                                        (canonicalize extendedContext body)
+                        (\canonBody ->
+                            Ok
+                                ( CanonicalAst.Def
+                                    { name = SourcePosition.at SourcePosition.emptyPos SourcePosition.emptyPos (destructuredName names)
+                                    , params = []
+                                    , body = canonBody
+                                    }
                                 )
-                                (extendScopeWithNames context names)
                         )
-                        (extractBoundNames [canonPattern])
+                        (canonicalize context body)
                 )
                 (canonicalizePattern context pattern)
-                |> Result.andThen Basics.identity
+
+
+destructuredName : Array String -> String
+destructuredName names =
+    when names is
+        -- for something like _ = Debug.log ...
+        [] ->
+            "_M$"
+
+        _ ->
+            "_M$" ++ String.join "$" names
