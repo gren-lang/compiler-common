@@ -78,8 +78,8 @@ errorToString err =
         NotExposed _ ->
             "Not exposed"
 
-        DuplicateBinding _ ->
-            "Duplicate binding"
+        DuplicateBinding { name, existingPosition } ->
+            String.fromInt existingPosition.start.row ++ "| Duplicate binding: " ++ name
 
 
 {-| Context for canonicalization:
