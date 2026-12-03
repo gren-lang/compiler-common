@@ -889,6 +889,8 @@ canonicalizeRecordField context field =
 
 {-| Extract all bound names from canonical patterns.
 Checks for duplicate bindings within the pattern list.
+
+TODO: is duplicate check handled by extendScopeWithNames?
 -}
 extractBoundNames : Array CanonicalAst.Pattern -> Result Error (Array (SourcePosition.Located String))
 extractBoundNames patterns =
@@ -984,9 +986,11 @@ extractBoundNames patterns =
                                 when foundExisting is
                                     Just existingName ->
                                         Err (DuplicateBinding { name = name.value, existingPosition = { start = existingName.start, end = existingName.end } })
+
                                     Nothing ->
                                         if Array.any (\n -> n.value == name.value) existingNames then
                                             Err PlaceholderError
+
                                         else
                                             checkForDuplicates rest (Array.pushLast name existingNames)
                     in

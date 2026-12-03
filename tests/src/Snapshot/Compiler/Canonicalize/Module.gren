@@ -133,7 +133,16 @@ tests =
                         """
                         module ModuleTwo exposing (..)
 
+                        x = 32
+                        """
+                      }
+                    , { package = PackageName.example
+                      , source =
+                        """
+                        module ModuleThree exposing (..)
+
                         import ModuleOne exposing (x)
+                        import ModuleTwo
 
                         y = x
                         """

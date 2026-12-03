@@ -697,10 +697,11 @@ createExpressionContext pkg moduleContext parsedModule =
     , qualifiedVars = qualifiedVars
     , qualifiedCtors = Dict.empty
     , scope =
+        -- TODO: Handle duplicates
         Array.foldl
             (extractExposedVals moduleContext.modules)
             topLevelScope
-            (Array.map .value parsedModule.imports) -- TODO: de-duplicate
+            (Array.map .value parsedModule.imports) --< TODO: de-duplicate
     , scopedCtors = scopedCtorsFromImports
     , scopedOperators =
         parsedModule.binops
@@ -871,6 +872,7 @@ extractExposedVals canModules mod scope =
 
         values =
             -- TODO: de-duplicate
+            -- TODO: RESPECT IMPORT LIST
             Dict.get (ModuleName.toString modName) canModules
                 |> Maybe.map
                     (\m ->
@@ -897,17 +899,39 @@ extractExposedVals canModules mod scope =
                                                     , position = { start = name.start, end = name.end}
                                                     }
                                         )
-                        in
-                        when m.exports is
-                            CanonicalAst.ExportEverything _ ->
-                                normalizedDefs
 
-                            CanonicalAst.Export exportDict ->
+                            -- TODO: find way to simplify export status
+                            exported =
+                                when m.exports is
+                                    CanonicalAst.ExportEverything _ ->
+                                        normalizedDefs
+
+                                    CanonicalAst.Export exportDict ->
+                                        Array.keepIf
+                                            (\d -> Dict.member d.name exportDict)
+                                            normalizedDefs
+                        in
+                        when mod.expose is
+                            ParseAst.Open ->
+                                exported
+
+                            ParseAst.Explicit exposings ->
                                 let
-                                    names =
-                                        Dict.keys exportDict
+                                    exposedDefNames =
+                                        Array.mapAndKeepJust
+                                            (\e ->
+                                                when e is
+                                                    ParseAst.ExposedLower { value } ->
+                                                        Just value
+
+                                                    _ ->
+                                                        Nothing
+                                            )
+                                            exposings
                                 in
-                                Array.keepIf (\d -> Array.member d.name names) normalizedDefs
+                                Array.keepIf
+                                    (\d -> Array.member d.name exposedDefNames)
+                                    exported
                     )
                 |> Maybe.withDefault [] -- In theory, this will never happen
     in
