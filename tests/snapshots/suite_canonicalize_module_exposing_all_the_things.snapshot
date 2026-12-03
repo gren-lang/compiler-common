@@ -143,8 +143,8 @@ Ok
                     )
                 , name = ModuleName "Open"
                 , package = PackageName 
-                    { author = "example"
-                    , name = "package" 
+                    { author = "gren-lang"
+                    , name = "core" 
                     }
                 , unions = Dict.fromArray 
                     [

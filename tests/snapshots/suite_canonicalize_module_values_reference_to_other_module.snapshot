@@ -52,8 +52,8 @@ Ok
                     }
                 , name = ModuleName "ModuleOne"
                 , package = PackageName 
-                    { author = "example"
-                    , name = "package" 
+                    { author = "gren-lang"
+                    , name = "core" 
                     }
                 , unions = Dict.fromArray 
                     [
@@ -115,8 +115,8 @@ Ok
                     }
                 , name = ModuleName "ModuleTwo"
                 , package = PackageName 
-                    { author = "example"
-                    , name = "package" 
+                    { author = "gren-lang"
+                    , name = "core" 
                     }
                 , unions = Dict.fromArray 
                     [

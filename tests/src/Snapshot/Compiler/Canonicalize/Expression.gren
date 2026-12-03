@@ -45,7 +45,7 @@ tests =
                 
                     context =
                         moduleContext "Test"
-                            |> withQualifiedCtors PackageName.example "Test" "Num" myTypeCtors
+                            |> withQualifiedCtors PackageName.core "Test" "Num" myTypeCtors
                 in
                 canonicalize context "let unbox (Num n) = n in unbox (Num 1)"
                     |> Snapshot.this
@@ -97,7 +97,7 @@ tests =
                 
                     context =
                         moduleContext "Test"
-                            |> withQualifiedCtors PackageName.example "Test" "Num" myTypeCtors
+                            |> withQualifiedCtors PackageName.core "Test" "Num" myTypeCtors
                 in
                 canonicalize context
                     """
@@ -119,7 +119,7 @@ tests =
                 
                     context =
                         moduleContext "Test"
-                            |> withQualifiedCtors PackageName.example "Nums" "Num" myTypeCtors
+                            |> withQualifiedCtors PackageName.core "Nums" "Num" myTypeCtors
                 in
                 canonicalize context
                     """
@@ -173,7 +173,7 @@ tests =
                 
                     context =
                         moduleContext "Test"
-                            |> withQualifiedCtors PackageName.example "Test" "Num" myTypeCtors
+                            |> withQualifiedCtors PackageName.core "Test" "Num" myTypeCtors
                 in
                 canonicalize context "when Num 1 is Num n -> n"
                     |> Snapshot.this
@@ -204,7 +204,7 @@ unsafeModuleName str =
 
 moduleContext : String -> Canonicalize.Context
 moduleContext mod =
-    packageContext PackageName.example mod
+    packageContext PackageName.core mod
 
 
 packageContext : PackageName -> String -> Canonicalize.Context

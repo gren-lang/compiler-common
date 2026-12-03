@@ -25,7 +25,7 @@ tests =
         [ describe "Values"
             [ test "Single" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyModule exposing (..)
@@ -37,7 +37,7 @@ tests =
                     |> Snapshot.this
             , test "Multiple" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyBigModule exposing (..)
@@ -53,7 +53,7 @@ tests =
                 -- Canonicalization doesn't do type checking
                 -- so we can test canonicalization with bad types
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyModule exposing (..)
@@ -68,7 +68,7 @@ tests =
                     |> Snapshot.this
             , test "Function signature" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyModule exposing (..)
@@ -83,7 +83,7 @@ tests =
                     |> Snapshot.this
             , test "Function arguments in use" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyModule exposing (..)
@@ -98,7 +98,7 @@ tests =
                     |> Snapshot.this
             , test "Reference to other module" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module ModuleOne exposing (..)
@@ -106,7 +106,7 @@ tests =
                         x = 42
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module ModuleTwo exposing (..)
@@ -120,7 +120,7 @@ tests =
                     |> Snapshot.this
             , test "Reference exposed value in other module" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module ModuleOne exposing (..)
@@ -128,7 +128,7 @@ tests =
                         x = 42
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module ModuleTwo exposing (..)
@@ -136,7 +136,7 @@ tests =
                         x = 32
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module ModuleThree exposing (..)
@@ -153,7 +153,7 @@ tests =
         , describe "Custom types"
             [ test "Intra module" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyModule exposing (..)
@@ -170,7 +170,7 @@ tests =
             , test "Exposed" <| \_ ->
                 -- TODO: errors (only type is exposed, not exposed)
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyModule exposing (..)
@@ -180,7 +180,7 @@ tests =
                             | Nothing
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module Main exposing (..)
@@ -194,7 +194,7 @@ tests =
                     |> Snapshot.this
             , test "Selectively exposed" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyModule exposing (Maybe(..))
@@ -204,7 +204,7 @@ tests =
                             | Nothing
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module Main exposing (..)
@@ -218,7 +218,7 @@ tests =
                     |> Snapshot.this
             , test "Exposed type signature" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyModule exposing (..)
@@ -228,7 +228,7 @@ tests =
                             | Nothing
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module Main exposing (..)
@@ -243,7 +243,7 @@ tests =
                     |> Snapshot.this
             , test "Exposed closed type signature" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyModule exposing (Maybe, just)
@@ -256,7 +256,7 @@ tests =
                         just v = Just v
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module Main exposing (..)
@@ -273,7 +273,7 @@ tests =
         , describe "Type aliases"
             [ test "Intra module" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyModule exposing (..)
@@ -285,7 +285,7 @@ tests =
                     |> Snapshot.this
             , test "Exposed alias" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyModule exposing (..)
@@ -293,7 +293,7 @@ tests =
                         type alias Person = { name : str }
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module Main exposing (..)
@@ -307,7 +307,7 @@ tests =
                     |> Snapshot.this
             , test "Qualified alias" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyModule exposing (..)
@@ -315,7 +315,7 @@ tests =
                         type alias Person = { name : str }
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module Main exposing (..)
@@ -329,7 +329,7 @@ tests =
                     |> Snapshot.this
             , test "Qualified alias through module alias" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyModule exposing (..)
@@ -337,7 +337,7 @@ tests =
                         type alias Person = { name : str }
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module Main exposing (..)
@@ -351,7 +351,7 @@ tests =
                     |> Snapshot.this
             , test "Alias of custom type" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module MyModule exposing (..)
@@ -359,7 +359,7 @@ tests =
                         type alias Person = { name : str }
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module Main exposing (..)
@@ -375,7 +375,7 @@ tests =
                     |> Snapshot.this
             , test "Alias of alias" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module Main exposing (..)
@@ -389,7 +389,7 @@ tests =
                     |> Snapshot.this
             , test "Custom type with alias" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module Main exposing (..)
@@ -405,7 +405,7 @@ tests =
         , describe "Binops"
             [ test "Intra module" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module Math exposing (..)
@@ -421,7 +421,7 @@ tests =
                     |> Snapshot.this
             , test "Imported by expose" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module Math exposing (..)
@@ -431,7 +431,7 @@ tests =
                         add a b = 0
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module MathUse exposing (..)
@@ -445,7 +445,7 @@ tests =
                     |> Snapshot.this
             , test "Imported by expose all" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module Math exposing (..)
@@ -455,7 +455,7 @@ tests =
                         add a b = 0
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module MathUse exposing (..)
@@ -471,7 +471,7 @@ tests =
         , describe "Exposing"
             [ test "All the things" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         module Open exposing (Custom, Alias, add, (+))
@@ -523,7 +523,7 @@ tests =
                         type Value = Value
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module Fx exposing (..)
@@ -543,7 +543,7 @@ tests =
                     |> Snapshot.this
             , test "FX module" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         effect module Fx where { subscription = MySub, command = MyCmd } exposing (..)
@@ -559,7 +559,7 @@ tests =
                     |> Snapshot.this
             , test "Command module" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         effect module Fx where { command = MyCmd } exposing (..)
@@ -573,7 +573,7 @@ tests =
                     |> Snapshot.this
             , test "Subscription module" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         effect module Fx where { subscription = MySub } exposing (..)
@@ -589,7 +589,7 @@ tests =
         , describe "Parametric modules"
             [ test "Declaration" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         signature module Equatable
@@ -599,7 +599,7 @@ tests =
                         equals : T -> T -> {}
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module EqualsDelegate exposing (..)
@@ -613,7 +613,7 @@ tests =
                     |> Snapshot.this
             , test "Application" <| \_ ->
                 canonicalize
-                    [ { package = PackageName.example
+                    [ { package = PackageName.core
                       , source =
                         """
                         signature module Equatable
@@ -623,7 +623,7 @@ tests =
                         equals : T -> T -> {}
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module EqualsDelegate exposing (..)
@@ -633,7 +633,7 @@ tests =
                         isEqual = E.equals
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module MyType exposing (..)
@@ -643,7 +643,7 @@ tests =
                         equals l r = {}
                         """
                       }
-                    , { package = PackageName.example
+                    , { package = PackageName.core
                       , source =
                         """
                         module Application exposing (..)
@@ -689,7 +689,7 @@ parseModule mod =
 
 canonicalizeModules : Dict String Canonicalize.SourceModule -> Result (Array String) Canonicalize.Context
 canonicalizeModules parsedMods =
-    when Canonicalize.run PackageName.example parsedMods Canonicalize.emptyContext is
+    when Canonicalize.run PackageName.core parsedMods Canonicalize.emptyContext is
         Err canErrs ->
             Err [ Debug.toString canErrs ]
 

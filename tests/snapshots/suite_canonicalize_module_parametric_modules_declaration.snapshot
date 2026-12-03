@@ -55,8 +55,8 @@ Ok
                     }
                 , name = ModuleName "EqualsDelegate"
                 , package = PackageName 
-                    { author = "example"
-                    , name = "package" 
+                    { author = "gren-lang"
+                    , name = "core" 
                     }
                 , unions = Dict.fromArray 
                     [
@@ -70,8 +70,8 @@ Ok
             , value = 
                 { name = ModuleName "Equatable"
                 , package = PackageName 
-                    { author = "example"
-                    , name = "package" 
+                    { author = "gren-lang"
+                    , name = "core" 
                     }
                 , typeNames = 
                     ["T"

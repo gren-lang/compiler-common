@@ -173,8 +173,8 @@ Ok
                     }
                 , name = ModuleName "Math"
                 , package = PackageName 
-                    { author = "example"
-                    , name = "package" 
+                    { author = "gren-lang"
+                    , name = "core" 
                     }
                 , unions = Dict.fromArray 
                     [
