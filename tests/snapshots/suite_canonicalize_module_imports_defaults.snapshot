@@ -1,0 +1,1098 @@
+Ok 
+    { modules = Dict.fromArray 
+        [
+            { key = "Array"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = SaveTheEnvironment
+                , effects = NoEffects
+                , exports = ExportEverything 
+                    { end = 
+                        { col = 13
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 8
+                        , row = 1 
+                        } 
+                    }
+                , name = ModuleName "Array"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                        { key = "Array"
+                        , value = 
+                            { alts = 
+                                [
+                                    { arg = Just 
+                                        (TVar "a"
+                                        )
+                                    , index = 0
+                                    , name = "Array" 
+                                    }
+                                ]
+                            , name = "Array"
+                            , opts = Unbox
+                            , vars = 
+                                ["a"
+                                ] 
+                            } 
+                        }
+                    ] 
+                } 
+            }
+        , 
+            { key = "Basics"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = Declare 
+                    { decls = SaveTheEnvironment
+                    , def = Def 
+                        { body = 
+                            { end = 
+                                { col = 15
+                                , row = 5 
+                                }
+                            , start = 
+                                { col = 14
+                                , row = 5 
+                                }
+                            , value = VarLocal "x" 
+                            }
+                        , name = 
+                            { end = 
+                                { col = 9
+                                , row = 5 
+                                }
+                            , start = 
+                                { col = 1
+                                , row = 5 
+                                }
+                            , value = "identity" 
+                            }
+                        , params = 
+                            [
+                                { end = 
+                                    { col = 11
+                                    , row = 5 
+                                    }
+                                , start = 
+                                    { col = 10
+                                    , row = 5 
+                                    }
+                                , value = PVar "x" 
+                                }
+                            ] 
+                        } 
+                    }
+                , effects = NoEffects
+                , exports = ExportEverything 
+                    { end = 
+                        { col = 14
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 8
+                        , row = 1 
+                        } 
+                    }
+                , name = ModuleName "Basics"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                        { key = "Int"
+                        , value = 
+                            { alts = 
+                                [
+                                    { arg = Nothing
+                                    , index = 0
+                                    , name = "Int" 
+                                    }
+                                ]
+                            , name = "Int"
+                            , opts = Enum
+                            , vars = 
+                                [
+                                ] 
+                            } 
+                        }
+                    ] 
+                } 
+            }
+        , 
+            { key = "Char"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = SaveTheEnvironment
+                , effects = NoEffects
+                , exports = ExportEverything 
+                    { end = 
+                        { col = 12
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 8
+                        , row = 1 
+                        } 
+                    }
+                , name = ModuleName "Char"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                        { key = "Char"
+                        , value = 
+                            { alts = 
+                                [
+                                    { arg = Nothing
+                                    , index = 0
+                                    , name = "Char" 
+                                    }
+                                ]
+                            , name = "Char"
+                            , opts = Enum
+                            , vars = 
+                                [
+                                ] 
+                            } 
+                        }
+                    ] 
+                } 
+            }
+        , 
+            { key = "Debug"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = Declare 
+                    { decls = SaveTheEnvironment
+                    , def = Def 
+                        { body = 
+                            { end = 
+                                { col = 16
+                                , row = 3 
+                                }
+                            , start = 
+                                { col = 14
+                                , row = 3 
+                                }
+                            , value = Str "" 
+                            }
+                        , name = 
+                            { end = 
+                                { col = 9
+                                , row = 3 
+                                }
+                            , start = 
+                                { col = 1
+                                , row = 3 
+                                }
+                            , value = "toString" 
+                            }
+                        , params = 
+                            [
+                                { end = 
+                                    { col = 11
+                                    , row = 3 
+                                    }
+                                , start = 
+                                    { col = 10
+                                    , row = 3 
+                                    }
+                                , value = PVar "x" 
+                                }
+                            ] 
+                        } 
+                    }
+                , effects = NoEffects
+                , exports = ExportEverything 
+                    { end = 
+                        { col = 13
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 8
+                        , row = 1 
+                        } 
+                    }
+                , name = ModuleName "Debug"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                    ] 
+                } 
+            }
+        , 
+            { key = "Maybe"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = SaveTheEnvironment
+                , effects = NoEffects
+                , exports = ExportEverything 
+                    { end = 
+                        { col = 13
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 8
+                        , row = 1 
+                        } 
+                    }
+                , name = ModuleName "Maybe"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                        { key = "Maybe"
+                        , value = 
+                            { alts = 
+                                [
+                                    { arg = Just 
+                                        (TVar "a"
+                                        )
+                                    , index = 0
+                                    , name = "Just" 
+                                    }
+                                , 
+                                    { arg = Nothing
+                                    , index = 1
+                                    , name = "Nothing" 
+                                    }
+                                ]
+                            , name = "Maybe"
+                            , opts = Normal
+                            , vars = 
+                                ["a"
+                                ] 
+                            } 
+                        }
+                    ] 
+                } 
+            }
+        , 
+            { key = "MyModule"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = Declare 
+                    { decls = Declare 
+                        { decls = Declare 
+                            { decls = Declare 
+                                { decls = Declare 
+                                    { decls = Declare 
+                                        { decls = Declare 
+                                            { decls = SaveTheEnvironment
+                                            , def = TypedDef 
+                                                { body = 
+                                                    { end = 
+                                                        { col = 17
+                                                        , row = 18 
+                                                        }
+                                                    , start = 
+                                                        { col = 7
+                                                        , row = 18 
+                                                        }
+                                                    , value = Call 
+                                                        { args = 
+                                                            [
+                                                                { end = 
+                                                                    { col = 17
+                                                                    , row = 18 
+                                                                    }
+                                                                , start = 
+                                                                    { col = 16
+                                                                    , row = 18 
+                                                                    }
+                                                                , value = Int 1 
+                                                                }
+                                                            ]
+                                                        , fn = 
+                                                            { end = 
+                                                                { col = 15
+                                                                , row = 18 
+                                                                }
+                                                            , start = 
+                                                                { col = 7
+                                                                , row = 18 
+                                                                }
+                                                            , value = VarTopLevel 
+                                                                { home = ModuleName "Basics"
+                                                                , name = "identity" 
+                                                                } 
+                                                            } 
+                                                        } 
+                                                    }
+                                                , freeVars = Set.fromArray 
+                                                    [
+                                                    ]
+                                                , name = 
+                                                    { end = 
+                                                        { col = 4
+                                                        , row = 18 
+                                                        }
+                                                    , start = 
+                                                        { col = 1
+                                                        , row = 18 
+                                                        }
+                                                    , value = "one" 
+                                                    }
+                                                , params = 
+                                                    [
+                                                    ]
+                                                , signature = TType 
+                                                    { home = ModuleName "Basics"
+                                                    , name = "Int"
+                                                    , vars = 
+                                                        [
+                                                        ] 
+                                                    } 
+                                                } 
+                                            }
+                                        , def = TypedDef 
+                                            { body = 
+                                                { end = 
+                                                    { col = 22
+                                                    , row = 22 
+                                                    }
+                                                , start = 
+                                                    { col = 11
+                                                    , row = 22 
+                                                    }
+                                                , value = Array 
+                                                    [
+                                                        { end = 
+                                                            { col = 14
+                                                            , row = 22 
+                                                            }
+                                                        , start = 
+                                                            { col = 13
+                                                            , row = 22 
+                                                            }
+                                                        , value = Int 1 
+                                                        }
+                                                    , 
+                                                        { end = 
+                                                            { col = 17
+                                                            , row = 22 
+                                                            }
+                                                        , start = 
+                                                            { col = 16
+                                                            , row = 22 
+                                                            }
+                                                        , value = Int 2 
+                                                        }
+                                                    , 
+                                                        { end = 
+                                                            { col = 20
+                                                            , row = 22 
+                                                            }
+                                                        , start = 
+                                                            { col = 19
+                                                            , row = 22 
+                                                            }
+                                                        , value = Int 3 
+                                                        }
+                                                    ] 
+                                                }
+                                            , freeVars = Set.fromArray 
+                                                [
+                                                ]
+                                            , name = 
+                                                { end = 
+                                                    { col = 8
+                                                    , row = 22 
+                                                    }
+                                                , start = 
+                                                    { col = 1
+                                                    , row = 22 
+                                                    }
+                                                , value = "numbers" 
+                                                }
+                                            , params = 
+                                                [
+                                                ]
+                                            , signature = TType 
+                                                { home = ModuleName "Array"
+                                                , name = "Array"
+                                                , vars = 
+                                                    [TType 
+                                                        { home = ModuleName "Basics"
+                                                        , name = "Int"
+                                                        , vars = 
+                                                            [
+                                                            ] 
+                                                        }
+                                                    ] 
+                                                } 
+                                            } 
+                                        }
+                                    , def = TypedDef 
+                                        { body = 
+                                            { end = 
+                                                { col = 18
+                                                , row = 26 
+                                                }
+                                            , start = 
+                                                { col = 12
+                                                , row = 26 
+                                                }
+                                            , value = Call 
+                                                { args = 
+                                                    [
+                                                        { end = 
+                                                            { col = 18
+                                                            , row = 26 
+                                                            }
+                                                        , start = 
+                                                            { col = 17
+                                                            , row = 26 
+                                                            }
+                                                        , value = Int 5 
+                                                        }
+                                                    ]
+                                                , fn = 
+                                                    { end = 
+                                                        { col = 16
+                                                        , row = 26 
+                                                        }
+                                                    , start = 
+                                                        { col = 12
+                                                        , row = 26 
+                                                        }
+                                                    , value = VarCtor 
+                                                        { annotation = 
+                                                            { freeVars = Set.fromArray 
+                                                                [
+                                                                ]
+                                                            , tipe = TVar "a" 
+                                                            }
+                                                        , home = ModuleName "Maybe"
+                                                        , index = 0
+                                                        , name = "Just"
+                                                        , opts = Normal 
+                                                        } 
+                                                    } 
+                                                } 
+                                            }
+                                        , freeVars = Set.fromArray 
+                                            [
+                                            ]
+                                        , name = 
+                                            { end = 
+                                                { col = 9
+                                                , row = 26 
+                                                }
+                                            , start = 
+                                                { col = 1
+                                                , row = 26 
+                                                }
+                                            , value = "maybeInt" 
+                                            }
+                                        , params = 
+                                            [
+                                            ]
+                                        , signature = TType 
+                                            { home = ModuleName "Maybe"
+                                            , name = "Maybe"
+                                            , vars = 
+                                                [TType 
+                                                    { home = ModuleName "Basics"
+                                                    , name = "Int"
+                                                    , vars = 
+                                                        [
+                                                        ] 
+                                                    }
+                                                ] 
+                                            } 
+                                        } 
+                                    }
+                                , def = TypedDef 
+                                    { body = 
+                                        { end = 
+                                            { col = 11
+                                            , row = 30 
+                                            }
+                                        , start = 
+                                            { col = 7
+                                            , row = 30 
+                                            }
+                                        , value = Call 
+                                            { args = 
+                                                [
+                                                    { end = 
+                                                        { col = 11
+                                                        , row = 30 
+                                                        }
+                                                    , start = 
+                                                        { col = 10
+                                                        , row = 30 
+                                                        }
+                                                    , value = Int 4 
+                                                    }
+                                                ]
+                                            , fn = 
+                                                { end = 
+                                                    { col = 9
+                                                    , row = 30 
+                                                    }
+                                                , start = 
+                                                    { col = 7
+                                                    , row = 30 
+                                                    }
+                                                , value = VarCtor 
+                                                    { annotation = 
+                                                        { freeVars = Set.fromArray 
+                                                            [
+                                                            ]
+                                                        , tipe = TVar "a" 
+                                                        }
+                                                    , home = ModuleName "Result"
+                                                    , index = 0
+                                                    , name = "Ok"
+                                                    , opts = Normal 
+                                                    } 
+                                                } 
+                                            } 
+                                        }
+                                    , freeVars = Set.fromArray 
+                                        [
+                                        ]
+                                    , name = 
+                                        { end = 
+                                            { col = 4
+                                            , row = 30 
+                                            }
+                                        , start = 
+                                            { col = 1
+                                            , row = 30 
+                                            }
+                                        , value = "res" 
+                                        }
+                                    , params = 
+                                        [
+                                        ]
+                                    , signature = TType 
+                                        { home = ModuleName "Result"
+                                        , name = "Result"
+                                        , vars = 
+                                            [TVar "x"
+                                            , TType 
+                                                { home = ModuleName "Basics"
+                                                , name = "Int"
+                                                , vars = 
+                                                    [
+                                                    ] 
+                                                }
+                                            ] 
+                                        } 
+                                    } 
+                                }
+                            , def = TypedDef 
+                                { body = 
+                                    { end = 
+                                        { col = 13
+                                        , row = 34 
+                                        }
+                                    , start = 
+                                        { col = 7
+                                        , row = 34 
+                                        }
+                                    , value = Str "test" 
+                                    }
+                                , freeVars = Set.fromArray 
+                                    [
+                                    ]
+                                , name = 
+                                    { end = 
+                                        { col = 4
+                                        , row = 34 
+                                        }
+                                    , start = 
+                                        { col = 1
+                                        , row = 34 
+                                        }
+                                    , value = "str" 
+                                    }
+                                , params = 
+                                    [
+                                    ]
+                                , signature = TType 
+                                    { home = ModuleName "String"
+                                    , name = "String"
+                                    , vars = 
+                                        [
+                                        ] 
+                                    } 
+                                } 
+                            }
+                        , def = TypedDef 
+                            { body = 
+                                { end = 
+                                    { col = 10
+                                    , row = 38 
+                                    }
+                                , start = 
+                                    { col = 7
+                                    , row = 38 
+                                    }
+                                , value = Chr 'x' 
+                                }
+                            , freeVars = Set.fromArray 
+                                [
+                                ]
+                            , name = 
+                                { end = 
+                                    { col = 4
+                                    , row = 38 
+                                    }
+                                , start = 
+                                    { col = 1
+                                    , row = 38 
+                                    }
+                                , value = "chr" 
+                                }
+                            , params = 
+                                [
+                                ]
+                            , signature = TType 
+                                { home = ModuleName "Char"
+                                , name = "Char"
+                                , vars = 
+                                    [
+                                    ] 
+                                } 
+                            } 
+                        }
+                    , def = Def 
+                        { body = 
+                            { end = 
+                                { col = 23
+                                , row = 41 
+                                }
+                            , start = 
+                                { col = 7
+                                , row = 41 
+                                }
+                            , value = Call 
+                                { args = 
+                                    [
+                                        { end = 
+                                            { col = 23
+                                            , row = 41 
+                                            }
+                                        , start = 
+                                            { col = 22
+                                            , row = 41 
+                                            }
+                                        , value = Int 5 
+                                        }
+                                    ]
+                                , fn = 
+                                    { end = 
+                                        { col = 21
+                                        , row = 41 
+                                        }
+                                    , start = 
+                                        { col = 7
+                                        , row = 41 
+                                        }
+                                    , value = VarDebug 
+                                        { annotation = 
+                                            { freeVars = Set.fromArray 
+                                                [
+                                                ]
+                                            , tipe = TVar "x" 
+                                            }
+                                        , home = ModuleName "Debug"
+                                        , name = "toString" 
+                                        } 
+                                    } 
+                                } 
+                            }
+                        , name = 
+                            { end = 
+                                { col = 4
+                                , row = 41 
+                                }
+                            , start = 
+                                { col = 1
+                                , row = 41 
+                                }
+                            , value = "dbg" 
+                            }
+                        , params = 
+                            [
+                            ] 
+                        } 
+                    }
+                , effects = NoEffects
+                , exports = ExportEverything 
+                    { end = 
+                        { col = 16
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 8
+                        , row = 1 
+                        } 
+                    }
+                , name = ModuleName "MyModule"
+                , package = PackageName 
+                    { author = "example"
+                    , name = "package" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                        { key = "Plt"
+                        , value = 
+                            { alts = 
+                                [
+                                    { arg = Just 
+                                        (TAlias 
+                                            { aliasTipe = Holey 
+                                                (TRecord 
+                                                    { alias = Nothing
+                                                    , fields = Dict.fromArray 
+                                                        [
+                                                        ] 
+                                                    }
+                                                )
+                                            , fields = 
+                                                [
+                                                ]
+                                            , home = ModuleName "Platform"
+                                            , name = "Program" 
+                                            }
+                                        )
+                                    , index = 0
+                                    , name = "Prog" 
+                                    }
+                                , 
+                                    { arg = Just 
+                                        (TType 
+                                            { home = ModuleName "Platform.Cmd"
+                                            , name = "Cmd"
+                                            , vars = 
+                                                [TVar "a"
+                                                ] 
+                                            }
+                                        )
+                                    , index = 1
+                                    , name = "Command" 
+                                    }
+                                , 
+                                    { arg = Just 
+                                        (TType 
+                                            { home = ModuleName "Platform.Sub"
+                                            , name = "Sub"
+                                            , vars = 
+                                                [TVar "a"
+                                                ] 
+                                            }
+                                        )
+                                    , index = 2
+                                    , name = "Subscription" 
+                                    }
+                                ]
+                            , name = "Plt"
+                            , opts = Normal
+                            , vars = 
+                                ["a"
+                                ] 
+                            } 
+                        }
+                    ] 
+                } 
+            }
+        , 
+            { key = "Platform"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                        { key = "Program"
+                        , value = 
+                            { tipe = TRecord 
+                                { alias = Nothing
+                                , fields = Dict.fromArray 
+                                    [
+                                    ] 
+                                }
+                            , vars = 
+                                [
+                                ] 
+                            } 
+                        }
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = SaveTheEnvironment
+                , effects = NoEffects
+                , exports = ExportEverything 
+                    { end = 
+                        { col = 16
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 8
+                        , row = 1 
+                        } 
+                    }
+                , name = ModuleName "Platform"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                    ] 
+                } 
+            }
+        , 
+            { key = "Platform.Cmd"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = SaveTheEnvironment
+                , effects = NoEffects
+                , exports = ExportEverything 
+                    { end = 
+                        { col = 20
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 8
+                        , row = 1 
+                        } 
+                    }
+                , name = ModuleName "Platform.Cmd"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                        { key = "Cmd"
+                        , value = 
+                            { alts = 
+                                [
+                                    { arg = Just 
+                                        (TVar "a"
+                                        )
+                                    , index = 0
+                                    , name = "Cmd" 
+                                    }
+                                ]
+                            , name = "Cmd"
+                            , opts = Unbox
+                            , vars = 
+                                ["a"
+                                ] 
+                            } 
+                        }
+                    ] 
+                } 
+            }
+        , 
+            { key = "Platform.Sub"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = SaveTheEnvironment
+                , effects = NoEffects
+                , exports = ExportEverything 
+                    { end = 
+                        { col = 20
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 8
+                        , row = 1 
+                        } 
+                    }
+                , name = ModuleName "Platform.Sub"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                        { key = "Sub"
+                        , value = 
+                            { alts = 
+                                [
+                                    { arg = Just 
+                                        (TVar "a"
+                                        )
+                                    , index = 0
+                                    , name = "Sub" 
+                                    }
+                                ]
+                            , name = "Sub"
+                            , opts = Unbox
+                            , vars = 
+                                ["a"
+                                ] 
+                            } 
+                        }
+                    ] 
+                } 
+            }
+        , 
+            { key = "Result"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = SaveTheEnvironment
+                , effects = NoEffects
+                , exports = ExportEverything 
+                    { end = 
+                        { col = 14
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 8
+                        , row = 1 
+                        } 
+                    }
+                , name = ModuleName "Result"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                        { key = "Result"
+                        , value = 
+                            { alts = 
+                                [
+                                    { arg = Just 
+                                        (TVar "ok"
+                                        )
+                                    , index = 0
+                                    , name = "Ok" 
+                                    }
+                                , 
+                                    { arg = Just 
+                                        (TVar "err"
+                                        )
+                                    , index = 1
+                                    , name = "Err" 
+                                    }
+                                ]
+                            , name = "Result"
+                            , opts = Normal
+                            , vars = 
+                                ["err"
+                                , "ok"
+                                ] 
+                            } 
+                        }
+                    ] 
+                } 
+            }
+        , 
+            { key = "String"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = SaveTheEnvironment
+                , effects = NoEffects
+                , exports = ExportEverything 
+                    { end = 
+                        { col = 14
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 8
+                        , row = 1 
+                        } 
+                    }
+                , name = ModuleName "String"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                        { key = "String"
+                        , value = 
+                            { alts = 
+                                [
+                                    { arg = Nothing
+                                    , index = 0
+                                    , name = "String" 
+                                    }
+                                ]
+                            , name = "String"
+                            , opts = Enum
+                            , vars = 
+                                [
+                                ] 
+                            } 
+                        }
+                    ] 
+                } 
+            }
+        ]
+    , signatures = Dict.fromArray 
+        [
+        ] 
+    }

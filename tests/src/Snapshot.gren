@@ -140,7 +140,7 @@ toStringPretty : a -> String
 toStringPretty val =
     val
         |> Debug.toString
-        |> formatString False 0
+        |> formatString False 0 ""
 
 
 quote : String
@@ -168,44 +168,52 @@ incr =
     4
 
 
-formatString : Bool -> Int -> String -> String
-formatString isInQuotes indent str =
+formatString : Bool -> Int -> String -> String -> String
+formatString isInQuotes indent acc str =
     when String.takeFirst 1 str is
         "" ->
-            ""
+            acc
 
         firstChar ->
             if isInQuotes then
                 if firstChar == quote then
-                    firstChar
-                        ++ formatString (not isInQuotes) indent (String.dropFirst 1 str)
+                    formatString (not isInQuotes) indent (acc ++ firstChar) (String.dropFirst 1 str)
 
                 else
-                    firstChar
-                        ++ formatString isInQuotes indent (String.dropFirst 1 str)
+                    formatString isInQuotes indent (acc ++ firstChar) (String.dropFirst 1 str)
 
             else if String.contains firstChar newLineChars then
-                "\n"
-                    ++ String.repeat indent " "
-                    ++ firstChar
-                    ++ formatString isInQuotes indent (String.dropFirst 1 str)
+                let
+                    newAcc =
+                        acc
+                        ++ "\n"
+                        ++ String.repeat indent " "
+                        ++ firstChar
+                in
+                formatString isInQuotes indent newAcc (String.dropFirst 1 str)
 
             else if String.contains firstChar indentChars then
-                "\n"
-                    ++ String.repeat (indent + incr) " "
-                    ++ firstChar
-                    ++ formatString isInQuotes (indent + incr) (String.dropFirst 1 str)
+                let
+                    newAcc =
+                        acc
+                            ++ "\n"
+                            ++ String.repeat (indent + incr) " "
+                            ++ firstChar
+                in
+                formatString isInQuotes (indent + incr) newAcc (String.dropFirst 1 str)
 
             else if String.contains firstChar outdentChars then
-                "\n"
-                    ++ String.repeat indent " "
-                    ++ firstChar
-                    ++ formatString isInQuotes (indent - incr) (String.dropFirst 1 str)
+                let
+                    newAcc =
+                        acc
+                            ++ "\n"
+                            ++ String.repeat indent " "
+                            ++ firstChar
+                in
+                formatString isInQuotes (indent - incr) newAcc (String.dropFirst 1 str)
 
             else if firstChar == quote then
-                firstChar
-                    ++ formatString (not isInQuotes) indent (String.dropFirst 1 str)
+                formatString (not isInQuotes) indent (acc ++ firstChar) (String.dropFirst 1 str)
 
             else
-                firstChar
-                    ++ formatString isInQuotes indent (String.dropFirst 1 str)
+                formatString isInQuotes indent (acc ++ firstChar) (String.dropFirst 1 str)

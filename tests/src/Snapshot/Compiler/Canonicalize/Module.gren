@@ -656,6 +656,137 @@ tests =
                     ]
                     |> Snapshot.this
             ]
+        , describe "Imports"
+            [ test "Defaults" <| \_ ->
+                canonicalize
+                    [ { package = PackageName.example
+                      , source =
+                        """
+                        module MyModule exposing (..)
+
+                        -- basics
+                        one : Int
+                        one = identity 1
+
+                        -- array
+                        numbers : Array Int
+                        numbers = [ 1, 2, 3 ]
+
+                        -- maybe
+                        maybeInt : Maybe Int
+                        maybeInt = Just 5
+
+                        -- result
+                        res : Result x Int
+                        res = Ok 4
+
+                        -- string
+                        str : String
+                        str = "test"
+
+                        -- char
+                        chr : Char
+                        chr = 'x'
+
+                        -- debug
+                        dbg = Debug.toString 5
+
+                        -- platform
+                        type Plt a
+                            = Prog Program
+                            | Command (Cmd a)
+                            | Subscription (Sub a)
+                        """
+                      }
+                    , { package = PackageName.core
+                      , source =
+                        """
+                        module Basics exposing (..)
+
+                        type Int = Int
+
+                        identity x = x
+                        """
+                      }
+                    , { package = PackageName.core
+                      , source =
+                        """
+                        module Array exposing (..)
+
+                        type Array a = Array a
+                        """
+                      }
+                    , { package = PackageName.core
+                      , source =
+                        """
+                        module Maybe exposing (..)
+
+                        type Maybe a
+                            = Just a
+                            | Nothing
+                        """
+                      }
+                    , { package = PackageName.core
+                      , source =
+                        """
+                        module Result exposing (..)
+
+                        type Result err ok
+                            = Ok ok
+                            | Err err
+                        """
+                      }
+                    , { package = PackageName.core
+                      , source =
+                        """
+                        module String exposing (..)
+
+                        type String = String
+                        """
+                      }
+                    , { package = PackageName.core
+                      , source =
+                        """
+                        module Char exposing (..)
+
+                        type Char = Char
+                        """
+                      }
+                    , { package = PackageName.core
+                      , source =
+                        """
+                        module Debug exposing (..)
+
+                        toString x = ""
+                        """
+                      }
+                    , { package = PackageName.core
+                      , source =
+                        """
+                        module Platform exposing (..)
+
+                        type alias Program = {}
+                        """
+                      }
+                    , { package = PackageName.core
+                      , source =
+                        """
+                        module Platform.Cmd exposing (..)
+
+                        type Cmd a = Cmd a
+                        """
+                      }
+                    , { package = PackageName.core
+                      , source =
+                        """
+                        module Platform.Sub exposing (..)
+
+                        type Sub a = Sub a
+                        """
+                      }
+                    ]
+                    |> Snapshot.this
+            ]
         ]
 
 
