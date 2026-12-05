@@ -4,6 +4,7 @@ module Compiler.SourcePosition exposing
     , Region
     , Located
     , at
+    , unpositioned
     , swap
     , locatedRegion
     , parser
@@ -16,7 +17,7 @@ line and column in a file.
 The Gren AST has a lot of these in order to generate descriptive error
 messages and to enable source mapping.
 
-@docs Position, emptyPos, Region, Located, at, swap, locatedRegion, parser
+@docs Position, emptyPos, Region, Located, at, unpositioned, swap, locatedRegion, parser
 -}
 
 import String.Parser.Advanced as Parser exposing (Parser)
@@ -59,12 +60,19 @@ type alias Located a =
     }
 
 
-{-| A simple function for creating a `Located` value. Can be more readable than
+{-| A function for creating a `Located` value. Can be more readable than
 a simple record literal.
 -}
 at : Position -> Position -> a -> Located a
 at start end a =
     { start = start, end = end, value = a }
+
+
+{-| Creates a `Located` value with empty positions. Used for generated code.
+-}
+unpositioned : a -> Located a
+unpositioned a =
+    { start = emptyPos, end = emptyPos, value = a }
 
 
 {-| Replace the value of a Located value.

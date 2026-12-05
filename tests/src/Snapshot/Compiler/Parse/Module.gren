@@ -220,4 +220,4 @@ tests =
 
 
 parse code =
-    Parser.run (PM.parser PackageName.example) Context.empty code
+    Parser.run (PM.parser PackageName.core) Context.empty code

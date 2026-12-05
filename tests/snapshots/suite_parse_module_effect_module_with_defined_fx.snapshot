@@ -49,8 +49,8 @@ Ok
             , value = ModuleName "FxModule" 
             }
         , package = PackageName 
-            { author = "example"
-            , name = "package" 
+            { author = "gren-lang"
+            , name = "core" 
             }
         , requires = 
             [

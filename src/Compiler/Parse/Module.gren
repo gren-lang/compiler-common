@@ -125,7 +125,7 @@ parseSignatureModule package =
         |> Parser.skip spaceParser
         |> Parser.keep (Declaration.docParser ExpectedKeyword)
         |> Parser.skip spaceParser
-        |> Parser.keep (Parser.loop (Builder.empty 0) importLoopParser)
+        |> Parser.keep (parseImports package)
         |> Parser.skip spaceParser
         |> Parser.keep (Parser.loop (Builder.empty 2) signatureLoopParser)
 
@@ -201,7 +201,7 @@ parseImplementationModule package =
         |> Parser.skip spaceParser
         |> Parser.keep (Parser.loop (Builder.empty 0) requireLoopParser)
         |> Parser.skip spaceParser
-        |> Parser.keep (Parser.loop (Builder.empty 3) importLoopParser)
+        |> Parser.keep (parseImports package)
         |> Parser.skip spaceParser
         |> Parser.keep (Parser.loop (Builder.empty 0) operatorLoopParser)
         |> Parser.skip spaceParser
@@ -499,6 +499,60 @@ requireLoopParser imps =
         , Parser.succeed imps
             |> Parser.map (\i -> Parser.Done <| Builder.toArray i)
         ]
+
+
+parseImports : PackageName -> Parser Context Error (Array (SourcePosition.Located AST.Import))
+parseImports currentPackage =
+    let
+        emptyBuilder =
+            Builder.empty 5
+    in
+    if currentPackage == PackageName.core then
+        Parser.loop emptyBuilder importLoopParser
+
+    else
+        Parser.loop emptyBuilder importLoopParser
+            |> Parser.map (Array.append defaultImports)
+
+
+defaultImports : Array (SourcePosition.Located AST.Import)
+defaultImports =
+    let
+        import_ mod alias expose =
+            SourcePosition.unpositioned
+                { module_ = SourcePosition.unpositioned mod
+                , args = []
+                , alias = Nothing
+                , expose = expose
+                }
+
+        typeOpen name =
+            AST.Explicit
+                [ AST.ExposedUpper
+                    { name = SourcePosition.unpositioned name
+                    , privacy = AST.Public
+                    }
+                ]
+
+        typeClosed name =
+            AST.Explicit
+                [ AST.ExposedUpper
+                    { name = SourcePosition.unpositioned name
+                    , privacy = AST.Private
+                    }
+                ]
+    in
+    [ import_ ModuleName.basics Nothing AST.Open
+    , import_ ModuleName.debug Nothing (AST.Explicit [])
+    , import_ ModuleName.array Nothing (typeClosed "Array")
+    , import_ ModuleName.maybe Nothing (typeOpen "Maybe")
+    , import_ ModuleName.result Nothing (typeOpen "Result")
+    , import_ ModuleName.string Nothing (typeClosed "String")
+    , import_ ModuleName.char Nothing (typeClosed "Char")
+    , import_ ModuleName.platform Nothing (typeClosed "Program")
+    , import_ ModuleName.cmd (Just "Cmd") (typeClosed "Cmd")
+    , import_ ModuleName.sub (Just "Sub") (typeClosed "Sub")
+    ]
 
 
 importLoopParser

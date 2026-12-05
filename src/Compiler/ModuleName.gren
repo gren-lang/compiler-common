@@ -7,12 +7,15 @@ module Compiler.ModuleName exposing
     , toJson
     --
     , basics
+    , debug
     , bytes
     , string
+    , char
     , jsonEncode
     , jsonDecode
     , platform
     , maybe
+    , result
     , array
     , cmd
     , sub
@@ -114,9 +117,15 @@ toJson moduleName =
 
 -- NAMES
 
+
 basics : ModuleName
 basics =
     ModuleName "Basics"
+
+
+debug : ModuleName
+debug =
+    ModuleName "Debug"
 
 
 bytes : ModuleName
@@ -144,9 +153,19 @@ string =
     ModuleName "String"
 
 
+char : ModuleName
+char =
+    ModuleName "Char"
+
+
 maybe : ModuleName
 maybe =
     ModuleName "Maybe"
+
+
+result : ModuleName
+result =
+    ModuleName "Result"
 
 
 array : ModuleName

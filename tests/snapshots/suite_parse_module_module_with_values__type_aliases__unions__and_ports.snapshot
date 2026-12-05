@@ -246,8 +246,8 @@ Ok
             , value = ModuleName "MyValues" 
             }
         , package = PackageName 
-            { author = "example"
-            , name = "package" 
+            { author = "gren-lang"
+            , name = "core" 
             }
         , requires = 
             [
