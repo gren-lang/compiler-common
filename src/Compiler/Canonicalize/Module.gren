@@ -639,6 +639,13 @@ createExpressionContext pkg moduleContext parsedModule =
                 qualifiedVarsFromImplementations
                 (Array.map .value parsedModule.requires)
 
+        qualifiedCtors =
+            -- TODO: requires?
+            Array.foldl
+                (extractQualifiedCtorsImplHelper moduleContext.modules)
+                Dict.empty
+                (Array.map .value parsedModule.imports)
+
         scopedCtorsFromImports =
             Array.foldl
                 (\val dict ->
@@ -660,6 +667,8 @@ createExpressionContext pkg moduleContext parsedModule =
                                                     |> Maybe.withDefault False
                                             )
                             in
+                            -- TODO: what about collisions?
+                            -- TODO: respect import exposing
                             Dict.foldl
                                 (\_ union acc ->
                                     if filterFn union.name then
@@ -675,7 +684,6 @@ createExpressionContext pkg moduleContext parsedModule =
                                                          , index = variant.index
                                                          , argType = variant.arg
                                                          }
-                                                    -- TODO: what about collisions?
                                                     , rest = []
                                                     }
                                                     acc2
@@ -695,7 +703,7 @@ createExpressionContext pkg moduleContext parsedModule =
     { pkg = pkg
     , currentModule = parsedModule.name.value
     , qualifiedVars = qualifiedVars
-    , qualifiedCtors = Dict.empty
+    , qualifiedCtors = qualifiedCtors
     , scope =
         -- TODO: Handle duplicates
         Array.foldl
@@ -862,6 +870,72 @@ extractQualifiedVarsSigHelper canSignatures mod qv =
             values
         )
         qv
+
+
+extractQualifiedCtorsImplHelper : Dict String CanonicalAst.Module -> ParseAst.Import -> Dict String (Dict String (Expression.OneOrMore Expression.QualifiedCtor)) -> Dict String (Dict String (Expression.OneOrMore Expression.QualifiedCtor))
+extractQualifiedCtorsImplHelper canModules mod qc =
+    let
+        modName =
+            mod.module_.value
+
+        modNameStr =
+            ModuleName.toString modName
+
+        ctors =
+            when Dict.get modNameStr canModules is
+                Nothing ->
+                    Dict.empty
+
+                Just canMod ->
+                    let
+                        filterFn =
+                            when canMod.exports is
+                                CanonicalAst.ExportEverything _ ->
+                                    (\_ -> True)
+
+                                CanonicalAst.Export exports ->
+                                    (\name ->
+                                        Dict.get name exports
+                                            |> Maybe.map (\l -> l.value == CanonicalAst.ExportUnionOpen)
+                                            |> Maybe.withDefault False
+                                    )
+                    in
+                    -- TODO: what about collisions?
+                    Dict.foldl
+                        (\_ union acc ->
+                            if filterFn union.name then
+                                Array.foldl
+                                    (\variant acc2 ->
+                                        Dict.set
+                                            variant.name
+                                            { first =
+                                                 { module_ = canMod.name
+                                                 , package = canMod.package
+                                                 , union = union
+                                                 , name = variant.name
+                                                 , index = variant.index
+                                                 , argType = variant.arg
+                                                 }
+                                            , rest = []
+                                            }
+                                            acc2
+                                    )
+                                    acc
+                                    union.alts
+
+                            else
+                                acc
+                        )
+                        Dict.empty
+                        canMod.unions
+
+        qualifier =
+            mod.alias
+                |> Maybe.map ModuleName.toString
+                |> Maybe.withDefault modNameStr
+    in
+    -- TODO: What if there are multiple modules of the same name from different packages?
+    Dict.set qualifier ctors qc
 
 
 extractExposedVals : Dict String CanonicalAst.Module -> ParseAst.Import -> Dict String Expression.ScopeEntry -> Dict String Expression.ScopeEntry

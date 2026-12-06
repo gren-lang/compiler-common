@@ -1,0 +1,180 @@
+Ok 
+    { modules = Dict.fromArray 
+        [
+            { key = "Main"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = Declare 
+                    { decls = SaveTheEnvironment
+                    , def = TypedDef 
+                        { body = 
+                            { end = 
+                                { col = 17
+                                , row = 6 
+                                }
+                            , start = 
+                                { col = 5
+                                , row = 6 
+                                }
+                            , value = Call 
+                                { args = 
+                                    [
+                                        { end = 
+                                            { col = 17
+                                            , row = 6 
+                                            }
+                                        , start = 
+                                            { col = 16
+                                            , row = 6 
+                                            }
+                                        , value = Int 5 
+                                        }
+                                    ]
+                                , fn = 
+                                    { end = 
+                                        { col = 15
+                                        , row = 6 
+                                        }
+                                    , start = 
+                                        { col = 5
+                                        , row = 6 
+                                        }
+                                    , value = VarCtor 
+                                        { annotation = 
+                                            { freeVars = Set.fromArray 
+                                                [
+                                                ]
+                                            , tipe = TVar "a" 
+                                            }
+                                        , home = ModuleName "Maybe"
+                                        , index = 0
+                                        , name = "Just"
+                                        , opts = Normal 
+                                        } 
+                                    } 
+                                } 
+                            }
+                        , freeVars = Set.fromArray 
+                            [
+                            ]
+                        , name = 
+                            { end = 
+                                { col = 2
+                                , row = 6 
+                                }
+                            , start = 
+                                { col = 1
+                                , row = 6 
+                                }
+                            , value = "x" 
+                            }
+                        , params = 
+                            [
+                            ]
+                        , signature = TType 
+                            { home = ModuleName "Maybe"
+                            , name = "Maybe"
+                            , vars = 
+                                [TRecord 
+                                    { alias = Nothing
+                                    , fields = Dict.fromArray 
+                                        [
+                                        ] 
+                                    }
+                                ] 
+                            } 
+                        } 
+                    }
+                , effects = NoEffects
+                , exports = ExportEverything 
+                    { end = 
+                        { col = 12
+                        , row = 1 
+                        }
+                    , start = 
+                        { col = 8
+                        , row = 1 
+                        } 
+                    }
+                , name = ModuleName "Main"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                    ] 
+                } 
+            }
+        , 
+            { key = "Maybe"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = SaveTheEnvironment
+                , effects = NoEffects
+                , exports = Export 
+                    (Dict.fromArray 
+                        [
+                            { key = "Maybe"
+                            , value = 
+                                { end = 
+                                    { col = 29
+                                    , row = 1 
+                                    }
+                                , start = 
+                                    { col = 24
+                                    , row = 1 
+                                    }
+                                , value = ExportUnionOpen 
+                                } 
+                            }
+                        ]
+                    )
+                , name = ModuleName "Maybe"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                        { key = "Maybe"
+                        , value = 
+                            { alts = 
+                                [
+                                    { arg = Just 
+                                        (TVar "a"
+                                        )
+                                    , index = 0
+                                    , name = "Just" 
+                                    }
+                                , 
+                                    { arg = Nothing
+                                    , index = 1
+                                    , name = "Nothing" 
+                                    }
+                                ]
+                            , name = "Maybe"
+                            , opts = Normal
+                            , vars = 
+                                ["a"
+                                ] 
+                            } 
+                        }
+                    ] 
+                } 
+            }
+        ]
+    , signatures = Dict.fromArray 
+        [
+        ] 
+    }

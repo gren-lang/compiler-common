@@ -269,6 +269,31 @@ tests =
                       }
                     ]
                     |> Snapshot.this
+            , test "Qualified" <| \_ ->
+                canonicalize
+                    [ { package = PackageName.core
+                      , source =
+                        """
+                        module Maybe exposing (Maybe(..))
+
+                        type Maybe a
+                            = Just a
+                            | Nothing
+                        """
+                      }
+                    , { package = PackageName.core
+                      , source =
+                        """
+                        module Main exposing (..)
+
+                        import Maybe
+
+                        x : Maybe.Maybe {}
+                        x = Maybe.Just 5
+                        """
+                      }
+                    ]
+                    |> Snapshot.this
             ]
         , describe "Type aliases"
             [ test "Intra module" <| \_ ->
