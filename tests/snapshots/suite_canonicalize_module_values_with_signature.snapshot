@@ -53,11 +53,20 @@ Ok
                         , params = 
                             [
                             ]
-                        , signature = TRecord 
-                            { alias = Nothing
-                            , fields = Dict.fromArray 
+                        , signature = TAlias 
+                            { aliasTipe = Holey 
+                                (TRecord 
+                                    { alias = Nothing
+                                    , fields = Dict.fromArray 
+                                        [
+                                        ] 
+                                    }
+                                )
+                            , fields = 
                                 [
-                                ] 
+                                ]
+                            , home = ModuleName "MyModule"
+                            , name = "Int" 
                             } 
                         } 
                     }

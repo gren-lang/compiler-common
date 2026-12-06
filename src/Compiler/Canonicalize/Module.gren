@@ -280,7 +280,7 @@ canonicalizeModuleContent realName pkg parsedModule context =
                     canonicalizeExports impl { start = impl.name.start, end = impl.name.end }
 
                 effectsResult =
-                    canonicalizeEffects realName scopedTypes parsedLocalTypes impl.effects
+                    canonicalizeEffects realName externalAliases parsedLocalTypes impl.effects
 
                 parsedLocalTypeAliases =
                     Array.foldl
@@ -428,19 +428,6 @@ canonicalizeModuleContent realName pkg parsedModule context =
                         (Ok Dict.empty)
                         impl.aliases
 
-                scopedTypes =
-                    when typeAliasResult is
-                        Err _ ->
-                            externalAliases
-
-                        Ok ts ->
-                            Dict.foldl
-                                (\name value scope ->
-                                    ScopedEntries.add name value.tipe scope
-                                )
-                                externalAliases
-                                ts
-
                 unionResult =
                     Array.foldl
                         (\union acc ->
@@ -502,7 +489,7 @@ canonicalizeModuleContent realName pkg parsedModule context =
                         (\decl declsResult ->
                             Result.andThen
                                 (\decls ->
-                                    canonicalizeDef contextWithUnions scopedTypes parsedLocalTypes decl.value.value
+                                    canonicalizeDef contextWithUnions externalAliases parsedLocalTypes decl.value.value
                                         |> Result.map (\d -> CanonicalAst.Declare { def = d, decls = decls })
                                 )
                                 declsResult
@@ -1578,6 +1565,7 @@ canonicalizeType home scopedTypes parsedLocalTypes tipe =
                 Ok canArgs ->
                     when Dict.get name.value scopedTypes.unqualified is
                         Just { first = CanonicalAst.TType data, rest = [] } ->
+                            -- Also veryify the vars are compatible
                             if Array.length data.vars /= Array.length canArgs then
                                 Err PlaceholderError
 
@@ -1609,11 +1597,8 @@ canonicalizeType home scopedTypes parsedLocalTypes tipe =
                                     )
 
                         Just { first = t, rest = [] } ->
-                            if Array.length canArgs /= 0 then
-                                Err PlaceholderError
-
-                            else
-                                Ok t
+                            -- TType can only canonicalize to a custom type or type alias
+                            Err PlaceholderError
 
                         -- TODO: handle duplicates
                         Just _ ->
@@ -1716,11 +1701,8 @@ canonicalizeType home scopedTypes parsedLocalTypes tipe =
                                             )
 
                                 Just { first = t, rest = [] } ->
-                                    if Array.length canArgs /= 0 then
-                                        Err PlaceholderError
-
-                                    else
-                                        Ok t
+                                    -- TType can only canonicalize to a custom type or type alias
+                                    Err PlaceholderError
 
                                 -- TODO: handle duplicates
                                 _ ->

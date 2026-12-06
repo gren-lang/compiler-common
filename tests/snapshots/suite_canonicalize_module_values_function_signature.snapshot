@@ -63,11 +63,20 @@ Ok
                                         }
                                     , value = PVar "a" 
                                     }
-                                , tipe = TRecord 
-                                    { alias = Nothing
-                                    , fields = Dict.fromArray 
+                                , tipe = TAlias 
+                                    { aliasTipe = Holey 
+                                        (TRecord 
+                                            { alias = Nothing
+                                            , fields = Dict.fromArray 
+                                                [
+                                                ] 
+                                            }
+                                        )
+                                    , fields = 
                                         [
-                                        ] 
+                                        ]
+                                    , home = ModuleName "MyModule"
+                                    , name = "Int" 
                                     } 
                                 }
                             , 
@@ -82,33 +91,69 @@ Ok
                                         }
                                     , value = PVar "b" 
                                     }
-                                , tipe = TRecord 
-                                    { alias = Nothing
-                                    , fields = Dict.fromArray 
+                                , tipe = TAlias 
+                                    { aliasTipe = Holey 
+                                        (TRecord 
+                                            { alias = Nothing
+                                            , fields = Dict.fromArray 
+                                                [
+                                                ] 
+                                            }
+                                        )
+                                    , fields = 
                                         [
-                                        ] 
+                                        ]
+                                    , home = ModuleName "MyModule"
+                                    , name = "Int" 
                                     } 
                                 }
                             ]
                         , signature = TLambda 
-                            { from = TRecord 
-                                { alias = Nothing
-                                , fields = Dict.fromArray 
+                            { from = TAlias 
+                                { aliasTipe = Holey 
+                                    (TRecord 
+                                        { alias = Nothing
+                                        , fields = Dict.fromArray 
+                                            [
+                                            ] 
+                                        }
+                                    )
+                                , fields = 
                                     [
-                                    ] 
+                                    ]
+                                , home = ModuleName "MyModule"
+                                , name = "Int" 
                                 }
                             , to = TLambda 
-                                { from = TRecord 
-                                    { alias = Nothing
-                                    , fields = Dict.fromArray 
+                                { from = TAlias 
+                                    { aliasTipe = Holey 
+                                        (TRecord 
+                                            { alias = Nothing
+                                            , fields = Dict.fromArray 
+                                                [
+                                                ] 
+                                            }
+                                        )
+                                    , fields = 
                                         [
-                                        ] 
+                                        ]
+                                    , home = ModuleName "MyModule"
+                                    , name = "Int" 
                                     }
-                                , to = TRecord 
-                                    { alias = Nothing
-                                    , fields = Dict.fromArray 
+                                , to = TAlias 
+                                    { aliasTipe = Holey 
+                                        (TRecord 
+                                            { alias = Nothing
+                                            , fields = Dict.fromArray 
+                                                [
+                                                ] 
+                                            }
+                                        )
+                                    , fields = 
                                         [
-                                        ] 
+                                        ]
+                                    , home = ModuleName "MyModule"
+                                    , name = "Int" 
                                     } 
                                 } 
                             } 
