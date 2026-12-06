@@ -689,6 +689,12 @@ tests =
                         """
                         module MyModule exposing (..)
 
+                        -- allowed even if it collides with default import
+                        -- should not cause duplicate binding error
+                        import Platform
+
+                        type alias Program = Platform.Program
+
                         -- basics
                         one : Int
                         one = identity 1
