@@ -1,6 +1,7 @@
 module Test.Compiler.Canonicalize.Pattern exposing (tests)
 
-import Compiler.Canonicalize.Expression as Canonicalize exposing (Context, Error(..), OneOrMore, QualifiedEntry)
+import Compiler.Canonicalize.Expression as Canonicalize exposing (Context, Error(..), QualifiedEntry)
+import Compiler.Canonicalize.ScopedEntries as ScopedEntries
 import Compiler.Ast.Source as ParseAst
 import Compiler.Ast.Canonical as CanonicalAst exposing (Annotation, Type(..), FreeVars)
 import Compiler.Parse.Pattern as PatternParser
@@ -696,10 +697,9 @@ packageContext : PackageName -> String -> Canonicalize.Context
 packageContext pkg currentModule =
     { pkg = pkg
     , currentModule = unsafeModuleName currentModule
-    , qualifiedVars = Dict.empty
-    , qualifiedCtors = Dict.empty
+    , qualifiedVars = ScopedEntries.emptyQualified
+    , ctors = ScopedEntries.empty
     , scope = Dict.empty
-    , scopedCtors = Dict.empty
     , scopedOperators = Dict.empty
     }
 
@@ -789,18 +789,6 @@ withQualifiedCtors pkg mod unionName ctors startingCtx =
     let
         union =
             unionFromCtors unionName ctors
-
-        innerUpdate ctorDef maybeValue =
-            when maybeValue is
-                Just entry ->
-                    Just
-                        { entry | rest = Array.pushLast ctorDef entry.rest }
-
-                Nothing ->
-                    Just
-                        { first = ctorDef
-                        , rest = []
-                        }
     in
     Array.indexedFoldl
         (\idx ctor ctx ->
@@ -808,21 +796,10 @@ withQualifiedCtors pkg mod unionName ctors startingCtx =
                 ctorDef =
                     qualifiedCtor pkg mod union idx ctor.name ctor.arg
             in
-            { ctx
-                | scopedCtors =
-                    Dict.update ctor.name (innerUpdate ctorDef) ctx.scopedCtors
-                , qualifiedCtors =
-                    Dict.update
-                        mod
-                        (\maybeMod ->
-                            when maybeMod is
-                                Just existing ->
-                                    Just <| Dict.update ctor.name (innerUpdate ctorDef) ctx.scopedCtors
-
-                                Nothing ->
-                                    Just <| Dict.singleton ctor.name { first = ctorDef, rest = [] }
-                        )
-                        ctx.qualifiedCtors
+            { ctx | ctors =
+                ctx.ctors
+                    |> ScopedEntries.addUnqualifiedEntry ctor.name ctorDef
+                    |> ScopedEntries.addQualifiedEntry (unsafeModuleName mod) ctor.name ctorDef
             }
         )
         startingCtx

@@ -6,9 +6,17 @@ import Compiler.ModuleName as ModuleName exposing (ModuleName)
 
 
 type alias ScopedEntries a =
-    { unqualified : Dict String (OneOrMore a)
-    , qualified : Dict String (Dict String (OneOrMore a))
+    { unqualified : Unqualified a
+    , qualified : Qualified a
     }
+
+
+type alias Unqualified a =
+    Dict String (OneOrMore a)
+
+
+type alias Qualified a =
+    Dict String (Dict String (OneOrMore a))
 
 
 type alias OneOrMore a =
@@ -19,18 +27,28 @@ type alias OneOrMore a =
 
 empty : ScopedEntries a
 empty =
-    { unqualified = Dict.empty
-    , qualified = Dict.empty
+    { unqualified = emptyUnqualified
+    , qualified = emptyQualified
     }
 
 
-add : String -> a -> ScopedEntries a -> ScopedEntries a
-add name value scoped =
-    { scoped | unqualified = addUnqualifiedHelper name value scoped.unqualified }
+emptyUnqualified : Unqualified a
+emptyUnqualified =
+    Dict.empty
 
 
-addUnqualifiedHelper : String -> a -> Dict String (OneOrMore a) -> Dict String (OneOrMore a)
-addUnqualifiedHelper name value dict =
+emptyQualified : Qualified a
+emptyQualified =
+    Dict.empty
+
+
+addUnqualifiedEntry : String -> a -> ScopedEntries a -> ScopedEntries a
+addUnqualifiedEntry name value scoped =
+    { scoped | unqualified = addUnqualified name value scoped.unqualified }
+
+
+addUnqualified : String -> a -> Unqualified a -> Unqualified a
+addUnqualified name value dict =
     Dict.update
         name
         (\maybeValue ->
@@ -44,13 +62,13 @@ addUnqualifiedHelper name value dict =
         dict
 
 
-addQualified : ModuleName -> String -> a -> ScopedEntries a -> ScopedEntries a
-addQualified mod name value scoped =
-    { scoped | qualified = addQualifiedHelper (ModuleName.toString mod) name value scoped.qualified }
+addQualifiedEntry : ModuleName -> String -> a -> ScopedEntries a -> ScopedEntries a
+addQualifiedEntry mod name value scoped =
+    { scoped | qualified = addQualified (ModuleName.toString mod) name value scoped.qualified }
 
 
-addQualifiedHelper : String -> String -> a -> Dict String (Dict String (OneOrMore a)) -> Dict String (Dict String (OneOrMore a))
-addQualifiedHelper modName name value dict =
+addQualified : String -> String -> a -> Qualified a -> Qualified a
+addQualified modName name value dict =
     Dict.update
         modName
         (\maybeVals ->
@@ -59,39 +77,47 @@ addQualifiedHelper modName name value dict =
                     Just (Dict.singleton name { first = value, rest = [] })
 
                 Just vals ->
-                    Just (addUnqualifiedHelper name value vals)
+                    Just (addUnqualified name value vals)
         )
         dict
 
 
-union : ScopedEntries a -> ScopedEntries a -> ScopedEntries a
-union left right =
-    { unqualified =
-        Dict.foldl
-            (\name oneOrMore acc ->
-                oneOrMoreFoldl
-                    (\v a -> addUnqualifiedHelper name v a)
-                    acc
-                    oneOrMore
-            )
-            left.unqualified
-            right.unqualified
-    , qualified =
-        Dict.foldl
-            (\qName qVals rAcc ->
-                Dict.foldl
-                    (\name oneOrMore iAcc ->
-                        oneOrMoreFoldl
-                            (\v a -> addQualifiedHelper qName name v a)
-                            iAcc
-                            oneOrMore
-                    )
-                    rAcc
-                    qVals
-            )
-            left.qualified
-            right.qualified
+unionEntries : ScopedEntries a -> ScopedEntries a -> ScopedEntries a
+unionEntries left right =
+    { unqualified = unionUnqualified left.unqualified right.unqualified
+    , qualified = unionQualified left.qualified right.qualified
     }
+
+
+unionUnqualified : Unqualified a -> Unqualified a -> Unqualified a
+unionUnqualified left right =
+    Dict.foldl
+        (\name oneOrMore acc ->
+            oneOrMoreFoldl
+                (\v a -> addUnqualified name v a)
+                acc
+                oneOrMore
+        )
+        left
+        right
+
+
+unionQualified : Qualified a -> Qualified a -> Qualified a
+unionQualified left right =
+    Dict.foldl
+        (\qName qVals rAcc ->
+            Dict.foldl
+                (\name oneOrMore iAcc ->
+                    oneOrMoreFoldl
+                        (\v a -> addQualified qName name v a)
+                        iAcc
+                        oneOrMore
+                )
+                rAcc
+                qVals
+        )
+        left
+        right
 
 
 oneOrMoreFoldl : (a -> b -> b) -> b -> OneOrMore a -> b

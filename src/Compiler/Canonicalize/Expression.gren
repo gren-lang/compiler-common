@@ -3,7 +3,6 @@ module Compiler.Canonicalize.Expression exposing
     , Error (..)
     , errorToString
     , ScopeEntry (..)
-    , OneOrMore
     , QualifiedEntry
     , QualifiedCtor
     , canonicalize
@@ -17,6 +16,7 @@ module Compiler.Canonicalize.Expression exposing
 import Array.Builder
 import Compiler.Ast.Source as ParseAst
 import Compiler.Ast.Canonical as CanonicalAst exposing (Annotation)
+import Compiler.Canonicalize.ScopedEntries as ScopedEntries exposing (ScopedEntries)
 import Compiler.Parse.Number as Number
 import Compiler.SourcePosition as SourcePosition
 import Compiler.ModuleName as ModuleName exposing (ModuleName)
@@ -87,21 +87,10 @@ errorToString err =
 type alias Context =
     { pkg : PackageName
     , currentModule : ModuleName
-    -- Dict <qualifier> (Dict <name> entry)
-    , qualifiedVars : Dict String (Dict String (OneOrMore QualifiedEntry))
-    , qualifiedCtors : Dict String (Dict String (OneOrMore QualifiedCtor))
-    -- Dict <name> entry
+    , qualifiedVars : ScopedEntries.Qualified QualifiedEntry
+    , ctors : ScopedEntries QualifiedCtor
     , scope : Dict String ScopeEntry
-    , scopedCtors : Dict String (OneOrMore QualifiedCtor)
     , scopedOperators : Dict String { moduleName : ModuleName, operator : ParseAst.Infix }
-    }
-
-
-{-| Non-empty array
--}
-type alias OneOrMore a =
-    { first : a
-    , rest : Array a
     }
 
 
@@ -222,7 +211,7 @@ canonicalize_ context start end expr =
                         Err (ModuleNotFound qualifier)
 
         ParseAst.VarQual { varType = ParseAst.CapVar, qualifier, name } ->
-            when Dict.get qualifier context.qualifiedCtors is
+            when Dict.get qualifier context.ctors.qualified is
                 Just innerDict ->
                     when Dict.get name innerDict is
                         Just { first = ctor, rest = [] } ->
@@ -280,7 +269,7 @@ canonicalize_ context start end expr =
                     Err (UnknownVar (SourcePosition.at start end name))
 
         ParseAst.Var { varType = ParseAst.CapVar, name } ->
-            when Dict.get name context.scopedCtors is
+            when Dict.get name context.ctors.unqualified is
                 Just { first = ctor, rest = [] } ->
                     Ok
                         ( CanonicalAst.VarCtor
@@ -793,10 +782,10 @@ canonicalizePattern context pat =
                 (canonicalizePattern context pattern)
 
         ParseAst.PCtor opts ->
-            canonicalizeCtor context pat opts.name.value opts.arg context.scopedCtors
+            canonicalizeCtor context pat opts.name.value opts.arg context.ctors.unqualified
 
         ParseAst.PCtorQual opts ->
-            when Dict.get opts.module_ context.qualifiedCtors is
+            when Dict.get opts.module_ context.ctors.qualified is
                 Nothing ->
                     Err <| UnknownCtorInModule { moduleName = opts.module_, ctorName = opts.name }
 
@@ -804,9 +793,9 @@ canonicalizePattern context pat =
                     canonicalizeCtor context pat opts.name opts.arg ctorDict
 
 
-canonicalizeCtor : Context -> ParseAst.Pattern-> String -> Maybe ParseAst.Pattern -> Dict String (OneOrMore QualifiedCtor) -> Result Error CanonicalAst.Pattern
-canonicalizeCtor context pat ctorName maybeArg ctorDict =
-    when Dict.get ctorName ctorDict is
+canonicalizeCtor : Context -> ParseAst.Pattern-> String -> Maybe ParseAst.Pattern -> ScopedEntries.Unqualified QualifiedCtor -> Result Error CanonicalAst.Pattern
+canonicalizeCtor context pat ctorName maybeArg ctorEntries =
+    when Dict.get ctorName ctorEntries is
         Nothing ->
             Err (UnknownCtor ctorName)
 
