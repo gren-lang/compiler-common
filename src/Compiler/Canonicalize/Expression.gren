@@ -183,7 +183,7 @@ canonicalize_ context start end expr =
                 Ok (CanonicalAst.VarKernel { kernelModule = qualifier, name = name })
 
             else
-                when Dict.get qualifier context.qualifiedVars is
+                when Dict.get qualifier context.qualifiedVars.bag is
                     Just innerDict ->
                         when Dict.get name innerDict is
                             Just { first = entry, rest = [] } ->
@@ -211,7 +211,7 @@ canonicalize_ context start end expr =
                         Err (ModuleNotFound qualifier)
 
         ParseAst.VarQual { varType = ParseAst.CapVar, qualifier, name } ->
-            when Dict.get qualifier context.ctors.qualified is
+            when Dict.get qualifier context.ctors.qualified.bag is
                 Just innerDict ->
                     when Dict.get name innerDict is
                         Just { first = ctor, rest = [] } ->
@@ -269,7 +269,7 @@ canonicalize_ context start end expr =
                     Err (UnknownVar (SourcePosition.at start end name))
 
         ParseAst.Var { varType = ParseAst.CapVar, name } ->
-            when Dict.get name context.ctors.unqualified is
+            when Dict.get name context.ctors.unqualified.bag is
                 Just { first = ctor, rest = [] } ->
                     Ok
                         ( CanonicalAst.VarCtor
@@ -782,10 +782,10 @@ canonicalizePattern context pat =
                 (canonicalizePattern context pattern)
 
         ParseAst.PCtor opts ->
-            canonicalizeCtor context pat opts.name.value opts.arg context.ctors.unqualified
+            canonicalizeCtor context pat opts.name.value opts.arg context.ctors.unqualified.bag
 
         ParseAst.PCtorQual opts ->
-            when Dict.get opts.module_ context.ctors.qualified is
+            when Dict.get opts.module_ context.ctors.qualified.bag is
                 Nothing ->
                     Err <| UnknownCtorInModule { moduleName = opts.module_, ctorName = opts.name }
 
@@ -793,7 +793,7 @@ canonicalizePattern context pat =
                     canonicalizeCtor context pat opts.name opts.arg ctorDict
 
 
-canonicalizeCtor : Context -> ParseAst.Pattern-> String -> Maybe ParseAst.Pattern -> ScopedEntries.Unqualified QualifiedCtor -> Result Error CanonicalAst.Pattern
+canonicalizeCtor : Context -> ParseAst.Pattern-> String -> Maybe ParseAst.Pattern -> ScopedEntries.Bag QualifiedCtor -> Result Error CanonicalAst.Pattern
 canonicalizeCtor context pat ctorName maybeArg ctorEntries =
     when Dict.get ctorName ctorEntries is
         Nothing ->

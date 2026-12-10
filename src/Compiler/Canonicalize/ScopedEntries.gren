@@ -12,11 +12,19 @@ type alias ScopedEntries a =
 
 
 type alias Unqualified a =
-    Dict String (OneOrMore a)
+    { equalityCheck : a -> a -> Bool
+    , bag : Bag a
+    }
 
 
 type alias Qualified a =
-    Dict String (Dict String (OneOrMore a))
+    { equalityCheck : a -> a -> Bool
+    , bag : Dict String (Bag a)
+    }
+
+
+type alias Bag a =
+    Dict String (OneOrMore a)
 
 
 type alias OneOrMore a =
@@ -25,21 +33,25 @@ type alias OneOrMore a =
     }
 
 
-empty : ScopedEntries a
-empty =
-    { unqualified = emptyUnqualified
-    , qualified = emptyQualified
+empty : (a -> a -> Bool) -> ScopedEntries a
+empty equalityCheck =
+    { unqualified = emptyUnqualified equalityCheck
+    , qualified = emptyQualified equalityCheck
     }
 
 
-emptyUnqualified : Unqualified a
-emptyUnqualified =
-    Dict.empty
+emptyUnqualified : (a -> a -> Bool) -> Unqualified a
+emptyUnqualified equalityCheck =
+    { equalityCheck = equalityCheck
+    , bag = Dict.empty
+    }
 
 
-emptyQualified : Qualified a
-emptyQualified =
-    Dict.empty
+emptyQualified : (a -> a -> Bool) -> Qualified a
+emptyQualified equalityCheck =
+    { equalityCheck = equalityCheck
+    , bag = Dict.empty
+    }
 
 
 addUnqualifiedEntry : String -> a -> ScopedEntries a -> ScopedEntries a
@@ -48,7 +60,14 @@ addUnqualifiedEntry name value scoped =
 
 
 addUnqualified : String -> a -> Unqualified a -> Unqualified a
-addUnqualified name value dict =
+addUnqualified name value { equalityCheck, bag } =
+    { equalityCheck = equalityCheck
+    , bag = addUnqualifiedHelp name value equalityCheck bag
+    }
+
+
+addUnqualifiedHelp : String -> a -> (a -> a -> Bool) -> Bag a -> Bag a
+addUnqualifiedHelp name value equalityCheck dict =
     Dict.update
         name
         (\maybeValue ->
@@ -64,22 +83,30 @@ addUnqualified name value dict =
 
 addQualifiedEntry : ModuleName -> String -> a -> ScopedEntries a -> ScopedEntries a
 addQualifiedEntry mod name value scoped =
-    { scoped | qualified = addQualified (ModuleName.toString mod) name value scoped.qualified }
+    { scoped | qualified = addQualified mod name value scoped.qualified }
 
 
-addQualified : String -> String -> a -> Qualified a -> Qualified a
-addQualified modName name value dict =
-    Dict.update
-        modName
-        (\maybeVals ->
-            when maybeVals is
-                Nothing ->
-                    Just (Dict.singleton name { first = value, rest = [] })
+addQualified : ModuleName -> String -> a -> Qualified a -> Qualified a
+addQualified mod name value qualified =
+    addQualifiedHelp (ModuleName.toString mod) name value qualified
 
-                Just vals ->
-                    Just (addUnqualified name value vals)
-        )
-        dict
+
+addQualifiedHelp : String -> String -> a -> Qualified a -> Qualified a
+addQualifiedHelp mod name value { equalityCheck, bag } =
+    { equalityCheck = equalityCheck
+    , bag =
+        Dict.update
+            mod
+            (\maybeVals ->
+                when maybeVals is
+                    Nothing ->
+                        Just (Dict.singleton name { first = value, rest = [] })
+
+                    Just vals ->
+                        Just (addUnqualifiedHelp name value equalityCheck vals)
+            )
+            bag
+    }
 
 
 unionEntries : ScopedEntries a -> ScopedEntries a -> ScopedEntries a
@@ -99,7 +126,7 @@ unionUnqualified left right =
                 oneOrMore
         )
         left
-        right
+        right.bag
 
 
 unionQualified : Qualified a -> Qualified a -> Qualified a
@@ -109,7 +136,7 @@ unionQualified left right =
             Dict.foldl
                 (\name oneOrMore iAcc ->
                     oneOrMoreFoldl
-                        (\v a -> addQualified qName name v a)
+                        (\v a -> addQualifiedHelp qName name v a)
                         iAcc
                         oneOrMore
                 )
@@ -117,7 +144,7 @@ unionQualified left right =
                 qVals
         )
         left
-        right
+        right.bag
 
 
 oneOrMoreFoldl : (a -> b -> b) -> b -> OneOrMore a -> b
