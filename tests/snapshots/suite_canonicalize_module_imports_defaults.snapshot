@@ -311,6 +311,28 @@ Ok
             , value = 
                 { aliases = Dict.fromArray 
                     [
+                        { key = "Program"
+                        , value = 
+                            { tipe = TAlias 
+                                { aliasTipe = Holey 
+                                    (TRecord 
+                                        { alias = Nothing
+                                        , fields = Dict.fromArray 
+                                            [
+                                            ] 
+                                        }
+                                    )
+                                , fields = 
+                                    [
+                                    ]
+                                , home = ModuleName "Platform"
+                                , name = "Program" 
+                                }
+                            , vars = 
+                                [
+                                ] 
+                            } 
+                        }
                     ]
                 , binops = Dict.fromArray 
                     [
@@ -327,22 +349,22 @@ Ok
                                                 { body = 
                                                     { end = 
                                                         { col = 17
-                                                        , row = 5 
+                                                        , row = 11 
                                                         }
                                                     , start = 
                                                         { col = 7
-                                                        , row = 5 
+                                                        , row = 11 
                                                         }
                                                     , value = Call 
                                                         { args = 
                                                             [
                                                                 { end = 
                                                                     { col = 17
-                                                                    , row = 5 
+                                                                    , row = 11 
                                                                     }
                                                                 , start = 
                                                                     { col = 16
-                                                                    , row = 5 
+                                                                    , row = 11 
                                                                     }
                                                                 , value = Int 1 
                                                                 }
@@ -350,11 +372,11 @@ Ok
                                                         , fn = 
                                                             { end = 
                                                                 { col = 15
-                                                                , row = 5 
+                                                                , row = 11 
                                                                 }
                                                             , start = 
                                                                 { col = 7
-                                                                , row = 5 
+                                                                , row = 11 
                                                                 }
                                                             , value = VarTopLevel 
                                                                 { home = ModuleName "Basics"
@@ -369,11 +391,11 @@ Ok
                                                 , name = 
                                                     { end = 
                                                         { col = 4
-                                                        , row = 5 
+                                                        , row = 11 
                                                         }
                                                     , start = 
                                                         { col = 1
-                                                        , row = 5 
+                                                        , row = 11 
                                                         }
                                                     , value = "one" 
                                                     }
@@ -393,43 +415,43 @@ Ok
                                             { body = 
                                                 { end = 
                                                     { col = 22
-                                                    , row = 9 
+                                                    , row = 15 
                                                     }
                                                 , start = 
                                                     { col = 11
-                                                    , row = 9 
+                                                    , row = 15 
                                                     }
                                                 , value = Array 
                                                     [
                                                         { end = 
                                                             { col = 14
-                                                            , row = 9 
+                                                            , row = 15 
                                                             }
                                                         , start = 
                                                             { col = 13
-                                                            , row = 9 
+                                                            , row = 15 
                                                             }
                                                         , value = Int 1 
                                                         }
                                                     , 
                                                         { end = 
                                                             { col = 17
-                                                            , row = 9 
+                                                            , row = 15 
                                                             }
                                                         , start = 
                                                             { col = 16
-                                                            , row = 9 
+                                                            , row = 15 
                                                             }
                                                         , value = Int 2 
                                                         }
                                                     , 
                                                         { end = 
                                                             { col = 20
-                                                            , row = 9 
+                                                            , row = 15 
                                                             }
                                                         , start = 
                                                             { col = 19
-                                                            , row = 9 
+                                                            , row = 15 
                                                             }
                                                         , value = Int 3 
                                                         }
@@ -441,11 +463,11 @@ Ok
                                             , name = 
                                                 { end = 
                                                     { col = 8
-                                                    , row = 9 
+                                                    , row = 15 
                                                     }
                                                 , start = 
                                                     { col = 1
-                                                    , row = 9 
+                                                    , row = 15 
                                                     }
                                                 , value = "numbers" 
                                                 }
@@ -471,22 +493,22 @@ Ok
                                         { body = 
                                             { end = 
                                                 { col = 18
-                                                , row = 13 
+                                                , row = 19 
                                                 }
                                             , start = 
                                                 { col = 12
-                                                , row = 13 
+                                                , row = 19 
                                                 }
                                             , value = Call 
                                                 { args = 
                                                     [
                                                         { end = 
                                                             { col = 18
-                                                            , row = 13 
+                                                            , row = 19 
                                                             }
                                                         , start = 
                                                             { col = 17
-                                                            , row = 13 
+                                                            , row = 19 
                                                             }
                                                         , value = Int 5 
                                                         }
@@ -494,11 +516,11 @@ Ok
                                                 , fn = 
                                                     { end = 
                                                         { col = 16
-                                                        , row = 13 
+                                                        , row = 19 
                                                         }
                                                     , start = 
                                                         { col = 12
-                                                        , row = 13 
+                                                        , row = 19 
                                                         }
                                                     , value = VarCtor 
                                                         { annotation = 
@@ -521,11 +543,11 @@ Ok
                                         , name = 
                                             { end = 
                                                 { col = 9
-                                                , row = 13 
+                                                , row = 19 
                                                 }
                                             , start = 
                                                 { col = 1
-                                                , row = 13 
+                                                , row = 19 
                                                 }
                                             , value = "maybeInt" 
                                             }
@@ -551,22 +573,22 @@ Ok
                                     { body = 
                                         { end = 
                                             { col = 11
-                                            , row = 17 
+                                            , row = 23 
                                             }
                                         , start = 
                                             { col = 7
-                                            , row = 17 
+                                            , row = 23 
                                             }
                                         , value = Call 
                                             { args = 
                                                 [
                                                     { end = 
                                                         { col = 11
-                                                        , row = 17 
+                                                        , row = 23 
                                                         }
                                                     , start = 
                                                         { col = 10
-                                                        , row = 17 
+                                                        , row = 23 
                                                         }
                                                     , value = Int 4 
                                                     }
@@ -574,11 +596,11 @@ Ok
                                             , fn = 
                                                 { end = 
                                                     { col = 9
-                                                    , row = 17 
+                                                    , row = 23 
                                                     }
                                                 , start = 
                                                     { col = 7
-                                                    , row = 17 
+                                                    , row = 23 
                                                     }
                                                 , value = VarCtor 
                                                     { annotation = 
@@ -601,11 +623,11 @@ Ok
                                     , name = 
                                         { end = 
                                             { col = 4
-                                            , row = 17 
+                                            , row = 23 
                                             }
                                         , start = 
                                             { col = 1
-                                            , row = 17 
+                                            , row = 23 
                                             }
                                         , value = "res" 
                                         }
@@ -632,11 +654,11 @@ Ok
                                 { body = 
                                     { end = 
                                         { col = 13
-                                        , row = 21 
+                                        , row = 27 
                                         }
                                     , start = 
                                         { col = 7
-                                        , row = 21 
+                                        , row = 27 
                                         }
                                     , value = Str "test" 
                                     }
@@ -646,11 +668,11 @@ Ok
                                 , name = 
                                     { end = 
                                         { col = 4
-                                        , row = 21 
+                                        , row = 27 
                                         }
                                     , start = 
                                         { col = 1
-                                        , row = 21 
+                                        , row = 27 
                                         }
                                     , value = "str" 
                                     }
@@ -670,11 +692,11 @@ Ok
                             { body = 
                                 { end = 
                                     { col = 10
-                                    , row = 25 
+                                    , row = 31 
                                     }
                                 , start = 
                                     { col = 7
-                                    , row = 25 
+                                    , row = 31 
                                     }
                                 , value = Chr 'x' 
                                 }
@@ -684,11 +706,11 @@ Ok
                             , name = 
                                 { end = 
                                     { col = 4
-                                    , row = 25 
+                                    , row = 31 
                                     }
                                 , start = 
                                     { col = 1
-                                    , row = 25 
+                                    , row = 31 
                                     }
                                 , value = "chr" 
                                 }
@@ -708,22 +730,22 @@ Ok
                         { body = 
                             { end = 
                                 { col = 23
-                                , row = 28 
+                                , row = 34 
                                 }
                             , start = 
                                 { col = 7
-                                , row = 28 
+                                , row = 34 
                                 }
                             , value = Call 
                                 { args = 
                                     [
                                         { end = 
                                             { col = 23
-                                            , row = 28 
+                                            , row = 34 
                                             }
                                         , start = 
                                             { col = 22
-                                            , row = 28 
+                                            , row = 34 
                                             }
                                         , value = Int 5 
                                         }
@@ -731,11 +753,11 @@ Ok
                                 , fn = 
                                     { end = 
                                         { col = 21
-                                        , row = 28 
+                                        , row = 34 
                                         }
                                     , start = 
                                         { col = 7
-                                        , row = 28 
+                                        , row = 34 
                                         }
                                     , value = VarDebug 
                                         { annotation = 
@@ -753,11 +775,11 @@ Ok
                         , name = 
                             { end = 
                                 { col = 4
-                                , row = 28 
+                                , row = 34 
                                 }
                             , start = 
                                 { col = 1
-                                , row = 28 
+                                , row = 34 
                                 }
                             , value = "dbg" 
                             }

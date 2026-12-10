@@ -15,6 +15,7 @@
         "Compiler.License",
         "Compiler.Canonicalize.Module",
         "Compiler.Canonicalize.Expression",
+        "Compiler.Canonicalize.Expression.Context",
         "Compiler.Canonicalize.ScopedEntries",
         "Compiler.Parse.Context",
         "Compiler.Parse.Declaration",

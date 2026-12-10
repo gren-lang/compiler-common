@@ -11,6 +11,7 @@ module Compiler.Canonicalize.Module exposing
 import Compiler.Ast.Source as ParseAst
 import Compiler.Ast.Canonical as CanonicalAst
 import Compiler.Canonicalize.Expression as Expression
+import Compiler.Canonicalize.Expression.Context as ExprCtx
 import Compiler.Canonicalize.ScopedEntries as ScopedEntries exposing (ScopedEntries)
 import Compiler.PackageName as PackageName exposing (PackageName)
 import Compiler.ModuleName as ModuleName exposing (ModuleName)
@@ -373,7 +374,7 @@ canonicalizeModuleContent realName pkg parsedModule context =
                                         scopedEntriesQualified =
                                             Array.foldl
                                                 (\t acc -> ScopedEntries.addQualifiedEntry t.home t.name t.tipe acc )
-                                                (ScopedEntries.empty dummyEquals)
+                                                ExprCtx.emptyTypes
                                                 exported
 
                                         exposed =
@@ -404,7 +405,7 @@ canonicalizeModuleContent realName pkg parsedModule context =
                                         exposed
                                         |> ScopedEntries.unionEntries endScope
                         )
-                        (ScopedEntries.empty dummyEquals)
+                        ExprCtx.emptyTypes
                         impl.imports
 
                 typeAliasResult =
@@ -470,7 +471,7 @@ canonicalizeModuleContent realName pkg parsedModule context =
                                                 acc
                                                 union.alts
                                         )
-                                        (ScopedEntries.empty dummyEquals)
+                                        ExprCtx.emptyCtors
                             )
                         |> Result.map
                             (\ctors ->
@@ -532,7 +533,7 @@ canonicalizeModuleContent realName pkg parsedModule context =
                                 )
                                 scope
                         )
-                        (ScopedEntries.empty dummyEquals)
+                        ExprCtx.emptyTypes
                         typeNames
 
                 canResult =
@@ -570,12 +571,12 @@ canonicalizeModuleContent realName pkg parsedModule context =
                 canResult
 
 
-createExpressionContext : PackageName -> Context -> ParseAst.ModuleImplementation -> Expression.Context
+createExpressionContext : PackageName -> Context -> ParseAst.ModuleImplementation -> ExprCtx.Context
 createExpressionContext pkg moduleContext parsedModule =
     let
         topLevelCtor located =
             -- TODO: TopLevel, not Local?
-            Expression.Local { position = SourcePosition.locatedRegion located }
+            ExprCtx.Local { position = SourcePosition.locatedRegion located }
 
         effectsInScope =
             when parsedModule.effects is
@@ -612,7 +613,7 @@ createExpressionContext pkg moduleContext parsedModule =
         qualifiedVarsFromImplementations =
             Array.foldl
                 (extractQualifiedVarsImplHelper moduleContext.modules)
-                (ScopedEntries.emptyQualified dummyEquals)
+                ExprCtx.emptyQualifiedVars
                 (Array.map .value parsedModule.imports)
 
         qualifiedVars =
@@ -625,7 +626,7 @@ createExpressionContext pkg moduleContext parsedModule =
             -- TODO: requires?
             Array.foldl
                 (extractQualifiedCtorsImplHelper moduleContext.modules)
-                (ScopedEntries.empty dummyEquals)
+                ExprCtx.emptyCtors
                 (Array.map .value parsedModule.imports)
 
         allCtors =
@@ -728,7 +729,7 @@ createExpressionContext pkg moduleContext parsedModule =
     }
 
 
-extractQualifiedVarsImplHelper : Dict String CanonicalAst.Module -> ParseAst.Import -> ScopedEntries.Qualified Expression.QualifiedEntry -> ScopedEntries.Qualified Expression.QualifiedEntry
+extractQualifiedVarsImplHelper : Dict String CanonicalAst.Module -> ParseAst.Import -> ScopedEntries.Qualified ExprCtx.QualifiedEntry -> ScopedEntries.Qualified ExprCtx.QualifiedEntry
 extractQualifiedVarsImplHelper canModules mod qv =
     let
         modName =
@@ -791,7 +792,7 @@ extractQualifiedVarsImplHelper canModules mod qv =
         values
 
 
-extractQualifiedVarsSigHelper : Dict String CanonicalAst.Signature -> ParseAst.Require -> ScopedEntries.Qualified Expression.QualifiedEntry -> ScopedEntries.Qualified Expression.QualifiedEntry
+extractQualifiedVarsSigHelper : Dict String CanonicalAst.Signature -> ParseAst.Require -> ScopedEntries.Qualified ExprCtx.QualifiedEntry -> ScopedEntries.Qualified ExprCtx.QualifiedEntry
 extractQualifiedVarsSigHelper canSignatures mod qv =
     let
         modName =
@@ -835,7 +836,7 @@ extractQualifiedVarsSigHelper canSignatures mod qv =
         values
 
 
-extractQualifiedCtorsImplHelper : Dict String CanonicalAst.Module -> ParseAst.Import -> ScopedEntries Expression.QualifiedCtor -> ScopedEntries Expression.QualifiedCtor
+extractQualifiedCtorsImplHelper : Dict String CanonicalAst.Module -> ParseAst.Import -> ScopedEntries ExprCtx.QualifiedCtor -> ScopedEntries ExprCtx.QualifiedCtor
 extractQualifiedCtorsImplHelper canModules mod qc =
     let
         modName =
@@ -897,7 +898,7 @@ extractQualifiedCtorsImplHelper canModules mod qc =
     ctors
 
 
-extractExposedVals : Dict String CanonicalAst.Module -> ParseAst.Import -> Dict String Expression.ScopeEntry -> Dict String Expression.ScopeEntry
+extractExposedVals : Dict String CanonicalAst.Module -> ParseAst.Import -> Dict String ExprCtx.ScopeEntry -> Dict String ExprCtx.ScopeEntry
 extractExposedVals canModules mod scope =
     let
         modName =
@@ -971,7 +972,7 @@ extractExposedVals canModules mod scope =
         (\def acc ->
             let
                 entry =
-                    Expression.Imported
+                    ExprCtx.Imported
                         { entry = 
                             { module_ = def.module_
                             , package = def.package
@@ -1061,7 +1062,7 @@ canonicalizeExports impl region =
 
 {-| Canonicalize a single union
 -}
-canonicalizeUnion : ModuleName -> ScopedEntries CanonicalAst.Type -> Dict String LocalTypeKind -> Expression.Context -> ParseAst.Union -> Result ModuleError CanonicalAst.Union
+canonicalizeUnion : ModuleName -> ScopedEntries CanonicalAst.Type -> Dict String LocalTypeKind -> ExprCtx.Context -> ParseAst.Union -> Result ModuleError CanonicalAst.Union
 canonicalizeUnion moduleName knownTypes localParsedTypes context value =
     let
         altsResult =
@@ -1117,7 +1118,7 @@ canonicalizeUnion moduleName knownTypes localParsedTypes context value =
 
 {-| Canonicalize a single definition (value).
 -}
-canonicalizeDef : Expression.Context -> ScopedEntries CanonicalAst.Type -> Dict String LocalTypeKind -> ParseAst.Value -> Result ModuleError CanonicalAst.Def
+canonicalizeDef : ExprCtx.Context -> ScopedEntries CanonicalAst.Type -> Dict String LocalTypeKind -> ParseAst.Value -> Result ModuleError CanonicalAst.Def
 canonicalizeDef context knownTypes parsedLocalTypes value =
     Array.foldl
         (\pat acc ->
@@ -1762,8 +1763,3 @@ applyModuleParameters args sourceModule =
                     , imports = newImports ++ impl.imports
                 }
             }
-
-
--- TODO
-dummyEquals : a -> a -> Bool
-dummyEquals _ _ = True

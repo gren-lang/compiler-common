@@ -1,11 +1,12 @@
 module Test.Compiler.Canonicalize.Expression exposing (tests)
 
-import Compiler.Canonicalize.Expression as Canonicalize exposing (QualifiedEntry)
+import Compiler.Canonicalize.Expression as Canonicalize
+import Compiler.Canonicalize.Expression.Context as ExprCtx exposing (Context, QualifiedEntry, QualifiedCtor)
 import Compiler.Canonicalize.ScopedEntries as ScopedEntries
 import Compiler.Ast.Source as ParseAst
 import Compiler.Ast.Canonical as CanonicalAst exposing (Annotation, Type(..), FreeVars)
 import Compiler.Parse.Expression as ExpressionParser
-import Compiler.Parse.Context as Context exposing (Context)
+import Compiler.Parse.Context as Context
 import Compiler.SourcePosition as SourcePosition
 import Compiler.PackageName as PackageName exposing (PackageName)
 import Compiler.ModuleName as ModuleName exposing (ModuleName)
@@ -638,13 +639,13 @@ tests =
 -- Helpers
 
 
-expectCanonicalize : Canonicalize.Context -> String -> CanonicalAst.Expression_ -> Expectation
+expectCanonicalize : Context -> String -> CanonicalAst.Expression_ -> Expectation
 expectCanonicalize context source expected =
     expectCanonicalizeFlex context source <| \actual ->
         Expect.equal expected actual
 
 
-expectCanonicalizeFlex : Canonicalize.Context -> String -> (CanonicalAst.Expression_ -> Expectation) -> Expectation
+expectCanonicalizeFlex : Context -> String -> (CanonicalAst.Expression_ -> Expectation) -> Expectation
 expectCanonicalizeFlex context source checker =
     when Parser.run ExpressionParser.parser Context.empty source is
         Err parseErrs ->
@@ -659,7 +660,7 @@ expectCanonicalizeFlex context source checker =
                     Expect.fail ("Canonicalization failed: " ++ Debug.toString err)
 
 
-expectCanonicalizeError : Canonicalize.Context -> String -> Canonicalize.Error -> Expectation
+expectCanonicalizeError : Context -> String -> Canonicalize.Error -> Expectation
 expectCanonicalizeError context source expectedErr =
     when Parser.run ExpressionParser.parser Context.empty source is
         Err parseErrs ->
@@ -681,47 +682,24 @@ unsafeModuleName str =
         Nothing -> Debug.todo "Invalid module name in test"
 
 
-moduleContext : String -> Canonicalize.Context
+moduleContext : String -> Context
 moduleContext mod =
     packageContext PackageName.example mod
 
 
-packageContext : PackageName -> String -> Canonicalize.Context
+packageContext : PackageName -> String -> Context
 packageContext pkg currentModule =
-    { pkg = pkg
-    , currentModule = unsafeModuleName currentModule
-    , qualifiedVars = ScopedEntries.emptyQualified
-    , ctors = ScopedEntries.empty
-    , scope = Dict.empty
-    , scopedOperators = Dict.empty
-    }
+    ExprCtx.empty pkg (unsafeModuleName currentModule)
 
 
-withQualifiedVar : PackageName -> String -> String -> Canonicalize.Context -> Canonicalize.Context
+withQualifiedVar : PackageName -> String -> String -> Context -> Context
 withQualifiedVar pkg mod valueName ctx =
+    let
+        entry =
+            qualifiedEntry pkg mod dummyAnnotation
+    in
     { ctx | qualifiedVars =
-        Dict.update mod
-            (\maybeMod ->
-                when maybeMod is
-                    Just modValue ->
-                        Just <|
-                            Dict.update valueName
-                                (\maybeValue ->
-                                    when maybeValue is
-                                        Just entry ->
-                                            Just
-                                                { entry | rest = Array.pushLast (qualifiedEntry pkg mod dummyAnnotation) entry.rest }
-
-                                        Nothing ->
-                                            Just { first = qualifiedEntry pkg mod dummyAnnotation, rest = [] }
-                                )
-                                modValue
-
-                    Nothing ->
-                        Just <|
-                            Dict.singleton valueName { first = qualifiedEntry pkg mod dummyAnnotation, rest = [] }
-            )
-            ctx.qualifiedVars
+        ScopedEntries.addQualified (unsafeModuleName mod) valueName entry ctx.qualifiedVars
     }
 
 
@@ -745,28 +723,28 @@ dummyRegion =
     { start = SourcePosition.emptyPos, end = SourcePosition.emptyPos }
 
 
-withScopedLocal : String -> Canonicalize.Context -> Canonicalize.Context
+withScopedLocal : String -> Context -> Context
 withScopedLocal varName ctx =
     { ctx | scope =
-        Dict.set varName (Canonicalize.Local { position = dummyRegion }) ctx.scope
+        Dict.set varName (ExprCtx.Local { position = dummyRegion }) ctx.scope
     }
 
 
-withScopedImported : String -> Canonicalize.QualifiedEntry -> Canonicalize.Context -> Canonicalize.Context
+withScopedImported : String -> QualifiedEntry -> Context -> Context
 withScopedImported name entry ctx =
     { ctx | scope =
-        Dict.set name (Canonicalize.Imported { entry = entry, position = dummyRegion }) ctx.scope
+        Dict.set name (ExprCtx.Imported { entry = entry, position = dummyRegion }) ctx.scope
     }
 
 
-withScopedOperator : String -> ParseAst.Infix -> Canonicalize.Context -> Canonicalize.Context
+withScopedOperator : String -> ParseAst.Infix -> Context -> Context
 withScopedOperator modName infix ctx =
     { ctx | scopedOperators =
         Dict.set infix.symbol { moduleName = unsafeModuleName modName, operator = infix } ctx.scopedOperators
     }
 
 
-withQualifiedCtors : PackageName -> String -> String -> Array CanonicalAst.Ctor -> Canonicalize.Context -> Canonicalize.Context
+withQualifiedCtors : PackageName -> String -> String -> Array CanonicalAst.Ctor -> Context -> Context
 withQualifiedCtors pkg mod unionName ctors startingCtx =
     let
         union =
@@ -808,7 +786,7 @@ unionFromCtors name ctors =
     }
 
 
-qualifiedCtor : PackageName -> String -> CanonicalAst.Union -> Int -> String -> Maybe CanonicalAst.Type -> Canonicalize.QualifiedCtor
+qualifiedCtor : PackageName -> String -> CanonicalAst.Union -> Int -> String -> Maybe CanonicalAst.Type -> QualifiedCtor
 qualifiedCtor pkg moduleNameStr union ctorIdx ctorName argType =
     { module_ = unsafeModuleName moduleNameStr
     , package = pkg

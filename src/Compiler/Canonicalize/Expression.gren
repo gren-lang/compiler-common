@@ -1,10 +1,6 @@
 module Compiler.Canonicalize.Expression exposing
-    ( Context
-    , Error (..)
+    ( Error (..)
     , errorToString
-    , ScopeEntry (..)
-    , QualifiedEntry
-    , QualifiedCtor
     , canonicalize
     , canonicalizePattern
     , canonicalizeRecordField
@@ -17,6 +13,7 @@ import Array.Builder
 import Compiler.Ast.Source as ParseAst
 import Compiler.Ast.Canonical as CanonicalAst exposing (Annotation)
 import Compiler.Canonicalize.ScopedEntries as ScopedEntries exposing (ScopedEntries)
+import Compiler.Canonicalize.Expression.Context exposing (Context, QualifiedCtor, QualifiedEntry, ScopeEntry(..))
 import Compiler.Parse.Number as Number
 import Compiler.SourcePosition as SourcePosition
 import Compiler.ModuleName as ModuleName exposing (ModuleName)
@@ -80,46 +77,6 @@ errorToString err =
 
         DuplicateBinding { name, existingPosition } ->
             String.fromInt existingPosition.start.row ++ "| Duplicate binding: " ++ name
-
-
-{-| Context for canonicalization:
--}
-type alias Context =
-    { pkg : PackageName
-    , currentModule : ModuleName
-    , qualifiedVars : ScopedEntries.Qualified QualifiedEntry
-    , ctors : ScopedEntries QualifiedCtor
-    , scope : Dict String ScopeEntry
-    , scopedOperators : Dict String { moduleName : ModuleName, operator : ParseAst.Infix }
-    }
-
-
-{-| Information about a qualified variable entry.
--}
-type alias QualifiedEntry =
-     { module_ : ModuleName
-     , package : PackageName
-     , annotation : Annotation
-     }
-
-
-{-| Information about a qualified union constructor.
--}
-type alias QualifiedCtor =
-     { module_ : ModuleName
-     , package : PackageName
-     , union : CanonicalAst.Union
-     , name : String
-     , index : Int
-     , argType : Maybe CanonicalAst.Type
-     }
-
-
-{-| Entry in the scope dictionary, representing how an unqualified name resolves.
--}
-type ScopeEntry
-    = Local { position : SourcePosition.Region }
-    | Imported { entry : QualifiedEntry, position : SourcePosition.Region }
 
 
 {-| Canonicalize a single expression.

@@ -76,7 +76,11 @@ addUnqualifiedHelp name value equalityCheck dict =
                     Just { first = value, rest = [] }
 
                 Just { first, rest } ->
-                    Just { first = first, rest = Array.pushLast value rest }
+                    if equalityCheck first value || Array.any (equalityCheck value) rest then
+                        maybeValue
+
+                    else
+                        Just { first = first, rest = Array.pushLast value rest }
         )
         dict
 
