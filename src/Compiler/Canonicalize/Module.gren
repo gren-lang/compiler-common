@@ -423,6 +423,7 @@ canonicalizeModuleContent realName pkg parsedModule context =
                         (\alias acc ->
                             Result.andThen
                                 (\canAliases ->
+                                    -- TODO: collision
                                     Result.map
                                         (\canTipe ->
                                             Dict.set
@@ -445,6 +446,7 @@ canonicalizeModuleContent realName pkg parsedModule context =
                             Result.andThen
                                 (\unions ->
                                     canonicalizeUnion realName externalAliases parsedLocalTypes expressionContext union.value.value
+                                        -- TODO: collision
                                         |> Result.map
                                             (\u ->
                                                 Dict.set
@@ -639,6 +641,19 @@ createExpressionContext pkg moduleContext importIgnoreSet parsedModule =
                 ExprCtx.emptyCtors
                 (Array.map .value parsedModule.imports)
 
+        localCtors =
+            Array.foldl
+                (\u acc ->
+                    Array.foldl
+                        (\variant acc2 ->
+                            Set.set variant.value.name.value acc2
+                        )
+                        acc
+                        u.value.value.variants
+                )
+                Set.empty
+                parsedModule.unions
+
         allCtors =
             Array.foldl
                 (\val entries ->
@@ -666,16 +681,20 @@ createExpressionContext pkg moduleContext importIgnoreSet parsedModule =
                                     if filterFn union.name then
                                         Array.foldl
                                             (\variant acc2 ->
-                                                ScopedEntries.addUnqualifiedEntry
-                                                    variant.name
-                                                    { module_ = canMod.name
-                                                    , package = canMod.package
-                                                    , union = union
-                                                    , name = variant.name
-                                                    , index = variant.index
-                                                    , argType = variant.arg
-                                                    }
+                                                if Set.member variant.name localCtors then
                                                     acc2
+
+                                                else
+                                                    ScopedEntries.addUnqualifiedEntry
+                                                        variant.name
+                                                        { module_ = canMod.name
+                                                        , package = canMod.package
+                                                        , union = union
+                                                        , name = variant.name
+                                                        , index = variant.index
+                                                        , argType = variant.arg
+                                                        }
+                                                        acc2
                                             )
                                             acc
                                             union.alts
