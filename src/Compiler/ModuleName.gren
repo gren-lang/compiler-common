@@ -19,6 +19,8 @@ module Compiler.ModuleName exposing
     , array
     , cmd
     , sub
+    , cmdAlias
+    , subAlias
     )
 
 
@@ -181,3 +183,13 @@ cmd =
 sub : ModuleName
 sub =
     ModuleName "Platform.Sub"
+
+
+cmdAlias : ModuleName
+cmdAlias =
+    ModuleName "Cmd"
+
+
+subAlias : ModuleName
+subAlias =
+    ModuleName "Sub"

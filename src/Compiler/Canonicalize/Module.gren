@@ -614,6 +614,7 @@ createExpressionContext pkg moduleContext importIgnoreSet parsedModule =
         topLevelScope =
             Array.foldl
                 (\val dict ->
+                    -- TODO: Collision?
                     Dict.set
                         val.value.value.name.value
                         (topLevelCtor val)

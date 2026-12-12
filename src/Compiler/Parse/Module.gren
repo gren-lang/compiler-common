@@ -522,7 +522,7 @@ defaultImports =
             SourcePosition.unpositioned
                 { module_ = SourcePosition.unpositioned mod
                 , args = []
-                , alias = Nothing
+                , alias = alias
                 , expose = expose
                 }
 
@@ -550,8 +550,8 @@ defaultImports =
     , import_ ModuleName.string Nothing (typeClosed "String")
     , import_ ModuleName.char Nothing (typeClosed "Char")
     , import_ ModuleName.platform Nothing (typeClosed "Program")
-    , import_ ModuleName.cmd (Just "Cmd") (typeClosed "Cmd")
-    , import_ ModuleName.sub (Just "Sub") (typeClosed "Sub")
+    , import_ ModuleName.cmd (Just ModuleName.cmdAlias) (typeClosed "Cmd")
+    , import_ ModuleName.sub (Just ModuleName.subAlias) (typeClosed "Sub")
     ]
 
 
