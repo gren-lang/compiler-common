@@ -1,0 +1,179 @@
+Ok 
+    { modules = Dict.fromArray 
+        [
+            { key = "Main"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                        { key = "Program"
+                        , value = 
+                            { tipe = TAlias 
+                                { aliasTipe = Holey 
+                                    (TVar "a"
+                                    )
+                                , fields = 
+                                    [
+                                        { name = "a"
+                                        , tipe = TRecord 
+                                            { alias = Nothing
+                                            , fields = Dict.fromArray 
+                                                [
+                                                ] 
+                                            } 
+                                        }
+                                    ]
+                                , home = ModuleName "Platform"
+                                , name = "Program" 
+                                }
+                            , vars = 
+                                [
+                                ] 
+                            } 
+                        }
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = Declare 
+                    { decls = SaveTheEnvironment
+                    , def = TypedDef 
+                        { body = 
+                            { end = 
+                                { col = 11
+                                , row = 13 
+                                }
+                            , start = 
+                                { col = 9
+                                , row = 13 
+                                }
+                            , value = Record 
+                                [
+                                ] 
+                            }
+                        , freeVars = Set.fromArray 
+                            [
+                            ]
+                        , name = 
+                            { end = 
+                                { col = 6
+                                , row = 13 
+                                }
+                            , start = 
+                                { col = 1
+                                , row = 13 
+                                }
+                            , value = "start" 
+                            }
+                        , params = 
+                            [
+                            ]
+                        , signature = TAlias 
+                            { aliasTipe = Holey 
+                                (TAlias 
+                                    { aliasTipe = Holey 
+                                        (TVar "a"
+                                        )
+                                    , fields = 
+                                        [
+                                            { name = "a"
+                                            , tipe = TRecord 
+                                                { alias = Nothing
+                                                , fields = Dict.fromArray 
+                                                    [
+                                                    ] 
+                                                } 
+                                            }
+                                        ]
+                                    , home = ModuleName "Platform"
+                                    , name = "Program" 
+                                    }
+                                )
+                            , fields = 
+                                [
+                                ]
+                            , home = ModuleName "Main"
+                            , name = "Program" 
+                            } 
+                        } 
+                    }
+                , effects = NoEffects
+                , exports = Export 
+                    (Dict.fromArray 
+                        [
+                            { key = "Program"
+                            , value = 
+                                { end = 
+                                    { col = 30
+                                    , row = 1 
+                                    }
+                                , start = 
+                                    { col = 23
+                                    , row = 1 
+                                    }
+                                , value = ExportAlias 
+                                } 
+                            }
+                        ]
+                    )
+                , name = ModuleName "Main"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                    ] 
+                } 
+            }
+        , 
+            { key = "Platform"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                        { key = "Program"
+                        , value = 
+                            { tipe = TVar "a"
+                            , vars = 
+                                ["a"
+                                ] 
+                            } 
+                        }
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = SaveTheEnvironment
+                , effects = NoEffects
+                , exports = Export 
+                    (Dict.fromArray 
+                        [
+                            { key = "Program"
+                            , value = 
+                                { end = 
+                                    { col = 34
+                                    , row = 1 
+                                    }
+                                , start = 
+                                    { col = 27
+                                    , row = 1 
+                                    }
+                                , value = ExportAlias 
+                                } 
+                            }
+                        ]
+                    )
+                , name = ModuleName "Platform"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                    ] 
+                } 
+            }
+        ]
+    , signatures = Dict.fromArray 
+        [
+        ] 
+    }

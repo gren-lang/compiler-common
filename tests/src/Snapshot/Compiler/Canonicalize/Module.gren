@@ -817,6 +817,85 @@ tests =
                       }
                     ]
                     |> Snapshot.this
+            , test "Import type shadowing" <| \_ ->
+                canonicalize
+                    [ { package = PackageName.core
+                      , source =
+                        """
+                        module Platform exposing (Program)
+
+                        type alias Program a = a
+                        """
+                      }
+                    , { package = PackageName.core
+                      , source =
+                        """
+                        module Main exposing (Program)
+
+                        import Platform exposing (Program)
+
+                        -- Since this module defines it's own Program, the exposed
+                        -- Program from the Platform module is ignored
+                        type alias Program = Platform.Program {}
+
+                        -- Since the Platform.Program exposing is ignored,
+                        -- the canonicalizer is not confused when it encounters an
+                        -- unqualified Program
+                        start : Program
+                        start = {}
+                        """
+                      }
+                    ]
+                    |> Snapshot.this
+            , test "Import ctor shadowing" <| \_ ->
+                canonicalize
+                    [ { package = PackageName.core
+                      , source =
+                        """
+                        module Platform exposing (CT(..))
+
+                        type CT = Yes
+                        """
+                      }
+                    , { package = PackageName.core
+                      , source =
+                        """
+                        module Main exposing (CT, example)
+
+                        import Platform exposing (CT(..))
+
+                        type CT = Yes Platform.CT
+
+                        example : CT
+                        example = Yes Platform.Yes
+                        """
+                      }
+                    ]
+                    |> Snapshot.this
+            , test "Import value shadowing" <| \_ ->
+                canonicalize
+                    [ { package = PackageName.core
+                      , source =
+                        """
+                        module Platform exposing (value)
+
+                        value = 42
+                        """
+                      }
+                    , { package = PackageName.core
+                      , source =
+                        """
+                        module Main exposing (example)
+
+                        import Platform exposing (value)
+
+                        value = 35
+
+                        example = value
+                        """
+                      }
+                    ]
+                    |> Snapshot.this
             ]
         ]
 

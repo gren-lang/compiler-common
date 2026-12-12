@@ -1,0 +1,3 @@
+Err 
+    ["{ error = ExpressionError (AmbiguousVar { modules = [], name = \"Yes\" }), moduleName = ModuleName \"Main\", package = PackageName { author = \"gren-lang\", name = \"core\" } }"
+    ]

@@ -273,8 +273,14 @@ canonicalizeModuleContent realName pkg parsedModule context =
                         Dict.empty
                         impl.binops
 
+                importExposeIgnoreSet =
+                    Set.empty
+                        |> (\set -> Array.foldl (\a s -> Set.set a.value.value.name.value s) set impl.aliases)
+                        |> (\set -> Array.foldl (\u s -> Set.set u.value.value.name.value s) set impl.unions)
+                        |> (\set -> Array.foldl (\v s -> Set.set v.value.value.name.value s) set impl.values)
+
                 expressionContext =
-                    createExpressionContext pkg context impl
+                    createExpressionContext pkg context importExposeIgnoreSet impl
 
                 exportsResult =
                     -- TODO: is the constructed region correct?
@@ -295,6 +301,7 @@ canonicalizeModuleContent realName pkg parsedModule context =
                         impl.aliases
 
                 parsedLocalTypes =
+                    -- TODO: test error case when custom type and alias have same name
                     Array.foldl
                         (\union acc ->
                             Dict.set
@@ -380,7 +387,7 @@ canonicalizeModuleContent realName pkg parsedModule context =
                                         exposed =
                                             when imp.expose is
                                                 ParseAst.Open ->
-                                                    exported
+                                                    Array.keepIf (\e -> not <| Set.member e.name importExposeIgnoreSet) exported
 
                                                 ParseAst.Explicit exps ->
                                                     let
@@ -389,15 +396,18 @@ canonicalizeModuleContent realName pkg parsedModule context =
                                                                 (\e ->
                                                                     when e is
                                                                         ParseAst.ExposedUpper { name } ->
-                                                                            Just name.value
+                                                                            if Set.member name.value importExposeIgnoreSet then
+                                                                                Nothing
+
+                                                                            else
+                                                                                Just name.value
 
                                                                         _ ->
                                                                             Nothing
                                                                 )
                                                                 exps
-                                                                |> Set.fromArray
                                                     in
-                                                    Array.keepIf (\e -> Set.member e.name exposedNames) exported
+                                                    Array.keepIf (\e -> Array.member e.name exposedNames) exported
                                     in
                                     Array.foldl
                                         (\t acc -> ScopedEntries.addUnqualifiedEntry t.name t.tipe acc)
@@ -571,8 +581,8 @@ canonicalizeModuleContent realName pkg parsedModule context =
                 canResult
 
 
-createExpressionContext : PackageName -> Context -> ParseAst.ModuleImplementation -> ExprCtx.Context
-createExpressionContext pkg moduleContext parsedModule =
+createExpressionContext : PackageName -> Context -> Set String -> ParseAst.ModuleImplementation -> ExprCtx.Context
+createExpressionContext pkg moduleContext importIgnoreSet parsedModule =
     let
         topLevelCtor located =
             -- TODO: TopLevel, not Local?
@@ -641,7 +651,7 @@ createExpressionContext pkg moduleContext parsedModule =
                                 filterFn =
                                     when canMod.exports is
                                         CanonicalAst.ExportEverything _ ->
-                                            (\_ -> True)
+                                            (\name -> True)
 
                                         CanonicalAst.Export exports ->
                                             (\name ->
@@ -686,7 +696,7 @@ createExpressionContext pkg moduleContext parsedModule =
     , scope =
         -- TODO: Handle duplicates
         Array.foldl
-            (extractExposedVals moduleContext.modules)
+            (extractExposedVals importIgnoreSet moduleContext.modules)
             topLevelScope
             (Array.map .value parsedModule.imports) --< TODO: de-duplicate
     , scopedOperators =
@@ -898,8 +908,8 @@ extractQualifiedCtorsImplHelper canModules mod qc =
     ctors
 
 
-extractExposedVals : Dict String CanonicalAst.Module -> ParseAst.Import -> Dict String ExprCtx.ScopeEntry -> Dict String ExprCtx.ScopeEntry
-extractExposedVals canModules mod scope =
+extractExposedVals : Set String -> Dict String CanonicalAst.Module -> ParseAst.Import -> Dict String ExprCtx.ScopeEntry -> Dict String ExprCtx.ScopeEntry
+extractExposedVals importIgnoreSet canModules mod scope =
     let
         modName =
             mod.module_.value
@@ -946,7 +956,7 @@ extractExposedVals canModules mod scope =
                         in
                         when mod.expose is
                             ParseAst.Open ->
-                                exported
+                                Array.keepIf (\d -> not <| Set.member d.name importIgnoreSet) exported
 
                             ParseAst.Explicit exposings ->
                                 let
@@ -955,7 +965,11 @@ extractExposedVals canModules mod scope =
                                             (\e ->
                                                 when e is
                                                     ParseAst.ExposedLower { value } ->
-                                                        Just value
+                                                        if Set.member value importIgnoreSet then
+                                                            Nothing
+
+                                                        else
+                                                            Just value
 
                                                     _ ->
                                                         Nothing

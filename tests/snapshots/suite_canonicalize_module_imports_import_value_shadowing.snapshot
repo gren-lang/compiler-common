@@ -1,0 +1,172 @@
+Ok 
+    { modules = Dict.fromArray 
+        [
+            { key = "Main"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = Declare 
+                    { decls = Declare 
+                        { decls = SaveTheEnvironment
+                        , def = Def 
+                            { body = 
+                                { end = 
+                                    { col = 11
+                                    , row = 5 
+                                    }
+                                , start = 
+                                    { col = 9
+                                    , row = 5 
+                                    }
+                                , value = Int 35 
+                                }
+                            , name = 
+                                { end = 
+                                    { col = 6
+                                    , row = 5 
+                                    }
+                                , start = 
+                                    { col = 1
+                                    , row = 5 
+                                    }
+                                , value = "value" 
+                                }
+                            , params = 
+                                [
+                                ] 
+                            } 
+                        }
+                    , def = Def 
+                        { body = 
+                            { end = 
+                                { col = 16
+                                , row = 7 
+                                }
+                            , start = 
+                                { col = 11
+                                , row = 7 
+                                }
+                            , value = VarLocal "value" 
+                            }
+                        , name = 
+                            { end = 
+                                { col = 8
+                                , row = 7 
+                                }
+                            , start = 
+                                { col = 1
+                                , row = 7 
+                                }
+                            , value = "example" 
+                            }
+                        , params = 
+                            [
+                            ] 
+                        } 
+                    }
+                , effects = NoEffects
+                , exports = Export 
+                    (Dict.fromArray 
+                        [
+                            { key = "example"
+                            , value = 
+                                { end = 
+                                    { col = 30
+                                    , row = 1 
+                                    }
+                                , start = 
+                                    { col = 23
+                                    , row = 1 
+                                    }
+                                , value = ExportValue 
+                                } 
+                            }
+                        ]
+                    )
+                , name = ModuleName "Main"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                    ] 
+                } 
+            }
+        , 
+            { key = "Platform"
+            , value = 
+                { aliases = Dict.fromArray 
+                    [
+                    ]
+                , binops = Dict.fromArray 
+                    [
+                    ]
+                , decls = Declare 
+                    { decls = SaveTheEnvironment
+                    , def = Def 
+                        { body = 
+                            { end = 
+                                { col = 11
+                                , row = 3 
+                                }
+                            , start = 
+                                { col = 9
+                                , row = 3 
+                                }
+                            , value = Int 42 
+                            }
+                        , name = 
+                            { end = 
+                                { col = 6
+                                , row = 3 
+                                }
+                            , start = 
+                                { col = 1
+                                , row = 3 
+                                }
+                            , value = "value" 
+                            }
+                        , params = 
+                            [
+                            ] 
+                        } 
+                    }
+                , effects = NoEffects
+                , exports = Export 
+                    (Dict.fromArray 
+                        [
+                            { key = "value"
+                            , value = 
+                                { end = 
+                                    { col = 32
+                                    , row = 1 
+                                    }
+                                , start = 
+                                    { col = 27
+                                    , row = 1 
+                                    }
+                                , value = ExportValue 
+                                } 
+                            }
+                        ]
+                    )
+                , name = ModuleName "Platform"
+                , package = PackageName 
+                    { author = "gren-lang"
+                    , name = "core" 
+                    }
+                , unions = Dict.fromArray 
+                    [
+                    ] 
+                } 
+            }
+        ]
+    , signatures = Dict.fromArray 
+        [
+        ] 
+    }

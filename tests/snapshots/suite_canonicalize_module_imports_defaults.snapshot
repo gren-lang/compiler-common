@@ -813,17 +813,26 @@ Ok
                                     { arg = Just 
                                         (TAlias 
                                             { aliasTipe = Holey 
-                                                (TRecord 
-                                                    { alias = Nothing
-                                                    , fields = Dict.fromArray 
+                                                (TAlias 
+                                                    { aliasTipe = Holey 
+                                                        (TRecord 
+                                                            { alias = Nothing
+                                                            , fields = Dict.fromArray 
+                                                                [
+                                                                ] 
+                                                            }
+                                                        )
+                                                    , fields = 
                                                         [
-                                                        ] 
+                                                        ]
+                                                    , home = ModuleName "Platform"
+                                                    , name = "Program" 
                                                     }
                                                 )
                                             , fields = 
                                                 [
                                                 ]
-                                            , home = ModuleName "Platform"
+                                            , home = ModuleName "MyModule"
                                             , name = "Program" 
                                             }
                                         )
