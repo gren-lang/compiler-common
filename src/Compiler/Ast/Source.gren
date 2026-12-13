@@ -34,18 +34,27 @@ module Compiler.Ast.Source exposing
     , Manager (..)
     , Infix
     , BinopAssociativity (..)
+    --
+    , toJson
+    , fromJson
     )
 
 {-| The Abstract Syntax Tree (AST) of Gren.
 
 @docs Expression, Expression_, VarType, IfBranch, WhenBranch, RecordField, Def, DefineRecord, Pattern, Pattern_, PRecordField, Type, Type_, TRecordField, Alias, Union, UnionVariant, Value, ValueSignature, TypeSignature, Port, Module, ModuleImplementation, ModuleSignature, ModuleDeclaration, Exposing, Exposed, Privacy, Require, Import, Effects, Manager, Infix, BinopAssociativity
 
+## Serialization
+
+@docs toJson, fromJson
+
 -}
 
 import Compiler.SourcePosition as SourcePosition
 import Compiler.Parse.Number as Number
 import Compiler.ModuleName as ModuleName exposing (ModuleName)
-import Compiler.PackageName exposing (PackageName)
+import Compiler.PackageName as PackageName exposing (PackageName)
+import Json.Decode as Decode exposing (Decoder)
+import Json.Encode as Encode
 
 
 {-|
@@ -446,3 +455,42 @@ type BinopAssociativity
   = OpALeft
   | OpANone
   | OpARight
+
+
+-- SERIALIZATION
+
+
+toJson : Module -> Encode.Value
+toJson mod =
+  when mod is
+    Implementation impl ->
+      Encode.object
+        [ { key = "$", value = Encode.string "implementation" }
+        , { key = "name", value = SourcePosition.toJson ModuleName.toJson impl.name }
+        , { key = "package", value = PackageName.toJson impl.package }
+        , { key = "exports", value = Encode.string "" }
+        , { key = "docs", value = Encode.string "" }
+        , { key = "requires", value = Encode.string "" }
+        , { key = "imports", value = Encode.string "" }
+        , { key = "values", value = Encode.string "" }
+        , { key = "unions", value = Encode.string "" }
+        , { key = "aliases", value = Encode.string "" }
+        , { key = "binops", value = Encode.string "" }
+        , { key = "effects", value = Encode.string "" }
+        ]
+
+    Signature sig ->
+      Encode.object
+        [ { key = "$", value = Encode.string "signature" }
+        , { key = "name", value = SourcePosition.toJson ModuleName.toJson sig.name }
+        , { key = "package", value = PackageName.toJson sig.package }
+        , { key = "docs", value = Encode.string "" }
+        , { key = "imports", value = Encode.string "" }
+        , { key = "values", value = Encode.string "" }
+        , { key = "types", value = Encode.string "" }
+        ]
+
+
+fromJson : Decoder Module
+fromJson =
+  Decode.fail "wip"

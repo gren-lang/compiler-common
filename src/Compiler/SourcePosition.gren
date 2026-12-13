@@ -8,6 +8,7 @@ module Compiler.SourcePosition exposing
     , swap
     , locatedRegion
     , parser
+    , toJson
     )
 
 
@@ -21,6 +22,7 @@ messages and to enable source mapping.
 -}
 
 import String.Parser.Advanced as Parser exposing (Parser)
+import Json.Encode as Json
 
 
 {-| A position is just a row (line) and column (character) pair.
@@ -100,3 +102,20 @@ parser p =
         |> Parser.keep Parser.getPosition
         |> Parser.keep p
         |> Parser.keep Parser.getPosition
+
+
+toJson : (a -> Json.Value) -> Located a -> Json.Value
+toJson fn { start, value, end } =
+    Json.object
+        [ { key = "start", value = positionToJson start }
+        , { key = "end", value = positionToJson end }
+        , { key = "value", value = fn value }
+        ]
+
+
+positionToJson : Position -> Json.Value
+positionToJson { row, col } =
+    Json.object
+        [ { key = "row", value = Json.int row }
+        , { key = "col", value = Json.int col }
+        ]
