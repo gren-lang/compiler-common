@@ -468,10 +468,15 @@ toJson mod =
         [ { key = "$", value = Encode.string "implementation" }
         , { key = "name", value = SourcePosition.toJson ModuleName.toJson impl.name }
         , { key = "package", value = PackageName.toJson impl.package }
-        , { key = "exports", value = Encode.string "" }
-        , { key = "docs", value = Encode.string "" }
-        , { key = "requires", value = Encode.string "" }
-        , { key = "imports", value = Encode.string "" }
+        , { key = "exports", value = exposingToJson impl.exports }
+        , { key = "docs"
+          , value =
+              impl.docs
+                |> Maybe.map (SourcePosition.toJson Encode.string)
+                |> Maybe.withDefault Encode.null
+          }
+        , { key = "requires", value = Encode.array (SourcePosition.toJson requireToJson) impl.requires }
+        , { key = "imports", value = Encode.array (SourcePosition.toJson importToJson) impl.imports }
         , { key = "values", value = Encode.string "" }
         , { key = "unions", value = Encode.string "" }
         , { key = "aliases", value = Encode.string "" }
@@ -484,11 +489,70 @@ toJson mod =
         [ { key = "$", value = Encode.string "signature" }
         , { key = "name", value = SourcePosition.toJson ModuleName.toJson sig.name }
         , { key = "package", value = PackageName.toJson sig.package }
-        , { key = "docs", value = Encode.string "" }
-        , { key = "imports", value = Encode.string "" }
+        , { key = "docs"
+          , value =
+              sig.docs
+                |> Maybe.map (SourcePosition.toJson Encode.string)
+                |> Maybe.withDefault Encode.null
+          }
+        , { key = "imports", value = Encode.array (SourcePosition.toJson importToJson) sig.imports }
         , { key = "values", value = Encode.string "" }
         , { key = "types", value = Encode.string "" }
         ]
+
+
+exposingToJson : Exposing -> Encode.Value
+exposingToJson exp =
+  when exp is
+    Open ->
+      Encode.object [ { key = "$", value = Encode.string "open" } ]
+
+    Explicit exps ->
+      let
+        encodeExposing e =
+          when e is
+            ExposedLower name ->
+              Encode.object
+                [ { key = "$", value = Encode.string "exposedLower" }
+                , { key = "name", value = SourcePosition.toJson Encode.string name }
+                ]
+
+            ExposedUpper { name, privacy } ->
+              Encode.object
+                [ { key = "$", value = Encode.string "exposedUpper" }
+                , { key = "name", value = SourcePosition.toJson Encode.string name }
+                , { key = "private", value = Encode.bool (privacy == Private) }
+                ]
+
+            ExposedOperator symbol ->
+              Encode.object
+                [ { key = "$", value = Encode.string "exposedOperator" }
+                , { key = "name", value = SourcePosition.toJson Encode.string symbol }
+                ]
+      in
+      Encode.object
+        [ { key = "$", value = Encode.string "explicit" }
+        , { key = "values", value = Encode.array encodeExposing exps }
+        ]
+
+
+importToJson : Import -> Encode.Value
+importToJson imp =
+  Encode.object
+    [ { key = "module", value = SourcePosition.toJson ModuleName.toJson imp.module_ }
+    , { key = "args", value = Encode.array (SourcePosition.toJson ModuleName.toJson) imp.args }
+    , { key = "alias", value = Maybe.withDefault Encode.null <| Maybe.map ModuleName.toJson imp.alias }
+    , { key = "expose", value = exposingToJson imp.expose }
+    ]
+
+
+requireToJson : Require -> Encode.Value
+requireToJson imp =
+  Encode.object
+    [ { key = "module", value = SourcePosition.toJson ModuleName.toJson imp.module_ }
+    , { key = "alias", value = Maybe.withDefault Encode.null <| Maybe.map ModuleName.toJson imp.alias }
+    , { key = "expose", value = exposingToJson imp.expose }
+    ]
 
 
 fromJson : Decoder Module
