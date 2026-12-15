@@ -481,7 +481,7 @@ toJson mod =
         , { key = "requires", value = Encode.array (SourcePosition.toJson requireToJson) impl.requires }
         , { key = "imports", value = Encode.array (SourcePosition.toJson importToJson) impl.imports }
         , { key = "values", value = Encode.string "" }
-        , { key = "unions", value = Encode.string "" }
+        , { key = "unions", value = Encode.array (modDecToJson unionToJson) impl.unions }
         , { key = "aliases", value = Encode.array (modDecToJson aliasToJson) impl.aliases }
         , { key = "binops", value = Encode.string "" }
         , { key = "effects", value = Encode.string "" }
@@ -636,6 +636,25 @@ recordFieldToJson field =
     [ { key = "$", value = Encode.string "recordField" }
     , { key = "field", value = SourcePosition.toJson Encode.string field.field }
     , { key = "signature", value = typeToJson field.signature }
+    ]
+
+
+unionToJson : Union -> Encode.Value
+unionToJson union =
+  Encode.object
+    [ { key = "$", value = Encode.string "union" }
+    , { key = "name", value = SourcePosition.toJson Encode.string union.name }
+    , { key = "vars", value = Encode.array (SourcePosition.toJson Encode.string) union.vars }
+    , { key = "variants", value = Encode.array (SourcePosition.toJson unionVariantToJson) union.variants }
+    ]
+
+
+unionVariantToJson : UnionVariant -> Encode.Value
+unionVariantToJson variant =
+  Encode.object
+    [ { key = "$", value = Encode.string "unionVariant" }
+    , { key = "name", value = SourcePosition.toJson Encode.string variant.name }
+    , { key = "payload", value = Maybe.withDefault Encode.null <| Maybe.map typeToJson variant.payload }
     ]
 
 
