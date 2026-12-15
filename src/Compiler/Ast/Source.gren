@@ -255,9 +255,10 @@ type Type_
 {-|
 -}
 type alias TRecordField =
-    { field : SourcePosition.Located String
-    , signature : Type
-    }
+  -- TODO: rename field to name
+  { field : SourcePosition.Located String
+  , signature : Type
+  }
 
 
 -- Declarations
@@ -376,8 +377,10 @@ moduleName mod =
 {-|
 -}
 type alias ModuleDeclaration v =
+  -- TODO: Simplify
   SourcePosition.Located
     { docs : Maybe (SourcePosition.Located String)
+    -- TODO: find better name
     , value : v
     }
 
@@ -479,7 +482,7 @@ toJson mod =
         , { key = "imports", value = Encode.array (SourcePosition.toJson importToJson) impl.imports }
         , { key = "values", value = Encode.string "" }
         , { key = "unions", value = Encode.string "" }
-        , { key = "aliases", value = Encode.string "" }
+        , { key = "aliases", value = Encode.array (modDecToJson aliasToJson) impl.aliases }
         , { key = "binops", value = Encode.string "" }
         , { key = "effects", value = Encode.string "" }
         ]
@@ -552,6 +555,87 @@ requireToJson imp =
     [ { key = "module", value = SourcePosition.toJson ModuleName.toJson imp.module_ }
     , { key = "alias", value = Maybe.withDefault Encode.null <| Maybe.map ModuleName.toJson imp.alias }
     , { key = "expose", value = exposingToJson imp.expose }
+    ]
+
+
+modDecToJson : (a -> Encode.Value) -> ModuleDeclaration a -> Encode.Value
+modDecToJson innerEncoder modDec =
+  let
+    decEncoder dec =
+      Encode.object
+        [ { key = "docs", value = Maybe.withDefault Encode.null <| Maybe.map (SourcePosition.toJson Encode.string) dec.docs }
+        , { key = "value", value = innerEncoder dec.value }
+        ]
+  in
+  SourcePosition.toJson decEncoder modDec
+
+
+aliasToJson : Alias -> Encode.Value
+aliasToJson ali =
+  Encode.object
+    [ { key = "name", value = SourcePosition.toJson Encode.string ali.name }
+    , { key = "vars", value = Encode.array (SourcePosition.toJson Encode.string) ali.vars }
+    , { key = "type_", value = typeToJson ali.type_ }
+    ]
+
+
+typeToJson : Type -> Encode.Value
+typeToJson type_ =
+  let
+    innerEnc t =
+      when t is
+        TLambda { from, to } ->
+          Encode.object
+            [ { key = "$", value = Encode.string "lambda" }
+            , { key = "from", value = typeToJson from }
+            , { key = "to", value = typeToJson to }
+            ]
+
+        TVar name ->
+          Encode.object
+            [ { key = "$", value = Encode.string "var" }
+            , { key = "value", value = Encode.string name }
+            ]
+
+        TType { name, args } ->
+          Encode.object
+            [ { key = "$", value = Encode.string "type" }
+            , { key = "name", value = SourcePosition.toJson Encode.string name }
+            , { key = "args", value = Encode.array typeToJson args }
+            ]
+
+        TTypeQual { varRegion, qualifier, name, args } ->
+          Encode.object
+            [ { key = "$", value = Encode.string "typeQual" }
+            , { key = "varRegion", value = SourcePosition.regionToJson varRegion }
+            , { key = "name", value = Encode.string name }
+            , { key = "qualifier", value = Encode.string qualifier }
+            , { key = "args", value = Encode.array typeToJson args }
+            ]
+
+        TRecord { fields, extending } ->
+          Encode.object
+            [ { key = "$", value = Encode.string "record" }
+            -- TODO: add Encode.maybe
+            , { key = "extending", value = Maybe.withDefault Encode.null <| Maybe.map (SourcePosition.toJson Encode.string) extending }
+            , { key = "fields", value = Encode.array recordFieldToJson fields }
+            ]
+
+        TParens innerType ->
+          Encode.object
+            [ { key = "$", value = Encode.string "parens" }
+            , { key = "value", value = typeToJson innerType }
+            ]
+  in
+  SourcePosition.toJson innerEnc type_
+
+
+recordFieldToJson : TRecordField -> Encode.Value
+recordFieldToJson field =
+  Encode.object
+    [ { key = "$", value = Encode.string "recordField" }
+    , { key = "field", value = SourcePosition.toJson Encode.string field.field }
+    , { key = "signature", value = typeToJson field.signature }
     ]
 
 

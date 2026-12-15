@@ -9,6 +9,7 @@ module Compiler.SourcePosition exposing
     , locatedRegion
     , parser
     , toJson
+    , regionToJson
     )
 
 
@@ -110,6 +111,14 @@ toJson fn { start, value, end } =
         [ { key = "start", value = positionToJson start }
         , { key = "end", value = positionToJson end }
         , { key = "value", value = fn value }
+        ]
+
+
+regionToJson : Region -> Json.Value
+regionToJson { start, end } =
+    Json.object
+        [ { key = "start", value = positionToJson start }
+        , { key = "end", value = positionToJson end }
         ]
 
 
